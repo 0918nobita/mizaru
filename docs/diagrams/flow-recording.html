@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mizaru: 記録を蓄える流れ</title>
+<link rel="stylesheet" href="diagram.css">
+</head>
+<body>
+<main>
+<h1>mizaru: 記録を蓄える流れ</h1>
+<p class="meta">作成: 2026-12-19、更新: 2026-12-20<br>
+規則の入力になる記録を、どこから受け取ってどこに保存するかの図<br>
+行動の 4 つの型 (A〜D) と主な言葉の説明は、<a href="architecture.html#types">全体の構成</a> にある。言葉の定義の全文は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧)<br>
+決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録) にある。決定が変わったら、この図も直す</p>
+<nav class="pages">
+<ul>
+  <li><a href="architecture.html">全体の構成</a>: 行動の 4 つの型、主な言葉、部品の関係、部品ごとの決定と案、決まっていないこと</li>
+  <li><span class="here">記録を蓄える流れ</span> (このページ): 閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</li>
+  <li><a href="flow-display.html">表示の判断と介入画面の流れ</a>: 表示の判断、介入画面、検索への介入、閲覧の目的の宣言、AI 概要、登録</li>
+  <li><a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a>: コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</li>
+  <li><a href="flow-reflection.html">つぶやきと振り返りの流れ</a>: 感情の入力と、週ごとの振り返り</li>
+</ul>
+</nav>
+
+<h2>図の読み方</h2>
+<div class="legend">
+  <span><svg viewBox="0 0 44 14"><rect class="box" x="1" y="1" width="42" height="12" rx="3"/></svg>実線の枠と ●: 決まったこと</span>
+  <span><svg viewBox="0 0 44 14"><rect class="box cand" x="1" y="1" width="42" height="12" rx="3"/></svg>破線の枠と ○: 案。採否は決まっていない</span>
+  <span><svg viewBox="0 0 44 14"><line class="flow" x1="2" y1="7" x2="42" y2="7"/></svg>実線の矢印: 決まっている経路</span>
+  <span><svg viewBox="0 0 44 14"><line class="flow cand" x1="2" y1="7" x2="42" y2="7"/></svg>破線の矢印: 案の経路</span>
+</div>
+
+<p>矢印の番号は、図の下の説明の番号と対応する。Cloudflare を通る矢印には、Cloudflare の列の上に丸印を付けた</p>
+
+<h2>1. 計測: 閲覧の記録を保存する</h2>
+<div class="figure" id="seq-measure"></div>
+<ol class="steps">
+  <li><span class="tag d">決定</span>拡張がすべてのサイトで、開いていた時間を数える。記録の単位は、個々の動画の ID や記事の URL。ほかに記録する項目は案で、ドメイン、開いていた時間、検索ページでは検索語</li>
+  <li><span class="tag d">決定</span>拡張が記録をサーバーへ送る。Access が本人の通信だけを通し、Tunnel が VPS へ届ける</li>
+  <li><span class="tag d">決定</span>サーバーが、届いたままの形で記録の表に追記する。行の書き換えと削除はしない</li>
+  <li><span class="tag c">案</span>集計 (今日と直近の利用時間など) は、記録の表に対するビューで作る。遅くなってから、マテリアライズドビューと定期実行 (pg_cron) に替える</li>
+</ol>
+
+<h2>2. 体調・メンタルの入力</h2>
+<div class="figure" id="seq-health"></div>
+<ol class="steps">
+  <li><span class="tag c">案</span>1 日 1 回、拡張の画面で体調 (数値) とメンタル (昨日と比べた 5 択) を入力する</li>
+  <li><span class="tag c">案</span>サーバーが入力を保存する。規則の入力になる</li>
+</ol>
+
+<h2>3. 外部の履歴の取り込み</h2>
+<div class="figure" id="seq-import"></div>
+<ol class="steps">
+  <li><span class="tag c">案</span>Mac のスクリプトが、Google Takeout や Mac の Firefox の履歴を読む</li>
+  <li><span class="tag c">案</span>スクリプトが、拡張と同じ入口からサーバーへ送る</li>
+  <li><span class="tag c">案</span>サーバーが、拡張の記録と同じ表に、出どころを示す列を付けて追記する。出どころ・端末・開始時刻・URL の組に一意制約を付け、重複した行は捨てる</li>
+</ol>
+<p class="note">外部の履歴には開いていた時間がない。表示の判断に使うのは拡張の記録で、外部の履歴は過去の傾向を見る用途になる</p>
+</main>
+
+<script src="diagram.js"></script>
+<script>
+var MAIN = ['拡張', 'Cloudflare', 'Rust のサーバー', 'PostgreSQL'];
+
+sequence('seq-measure', MAIN, [
+  { from: 0, to: 0, label: '時間を数える' },
+  { from: 0, to: 2, via: 1, label: '記録を送る' },
+  { from: 2, to: 3, label: '記録の表に追記' },
+  { from: 3, to: 3, label: 'ビューで集計', cand: true },
+]);
+
+sequence('seq-health', MAIN, [
+  { from: 0, to: 2, via: 1, label: '体調・メンタル', cand: true },
+  { from: 2, to: 3, label: '入力を保存', cand: true },
+]);
+
+sequence('seq-import', ['Mac のスクリプト', 'Cloudflare', 'Rust のサーバー', 'PostgreSQL'], [
+  { from: 0, to: 0, label: '履歴を読む', cand: true },
+  { from: 0, to: 2, via: 1, label: '履歴の行を送る', cand: true },
+  { from: 2, to: 3, label: '同じ表に追記', cand: true },
+]);
+</script>
+</body>
+</html>

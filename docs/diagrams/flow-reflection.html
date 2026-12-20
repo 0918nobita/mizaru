@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mizaru: つぶやきと振り返りの流れ</title>
+<link rel="stylesheet" href="diagram.css">
+</head>
+<body>
+<main>
+<h1>mizaru: つぶやきと振り返りの流れ</h1>
+<p class="meta">作成: 2026-12-19、更新: 2026-12-20<br>
+コンテンツを見て喚起された感情の情報を蓄積して、判定の基準に反映するまでの図<br>
+行動の 4 つの型 (A〜D) と主な言葉の説明は、<a href="architecture.html#types">全体の構成</a> にある。言葉の定義の全文は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧)<br>
+決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録) にある。決定が変わったら、この図も直す</p>
+<nav class="pages">
+<ul>
+  <li><a href="architecture.html">全体の構成</a>: 行動の 4 つの型、主な言葉、部品の関係、部品ごとの決定と案、決まっていないこと</li>
+  <li><a href="flow-recording.html">記録を蓄える流れ</a>: 閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</li>
+  <li><a href="flow-display.html">表示の判断と介入画面の流れ</a>: 表示の判断、介入画面、検索への介入、閲覧の目的の宣言、AI 概要、登録</li>
+  <li><a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a>: コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</li>
+  <li><span class="here">つぶやきと振り返りの流れ</span> (このページ): 感情の入力と、週ごとの振り返り</li>
+</ul>
+</nav>
+
+<h2>図の読み方</h2>
+<div class="legend">
+  <span><svg viewBox="0 0 44 14"><rect class="box" x="1" y="1" width="42" height="12" rx="3"/></svg>実線の枠と ●: 決まったこと</span>
+  <span><svg viewBox="0 0 44 14"><rect class="box cand" x="1" y="1" width="42" height="12" rx="3"/></svg>破線の枠と ○: 案。採否は決まっていない</span>
+  <span><svg viewBox="0 0 44 14"><line class="flow" x1="2" y1="7" x2="42" y2="7"/></svg>実線の矢印: 決まっている経路</span>
+  <span><svg viewBox="0 0 44 14"><line class="flow cand" x1="2" y1="7" x2="42" y2="7"/></svg>破線の矢印: 案の経路</span>
+</div>
+
+<h2>1. つぶやきの入力と、週ごとの振り返り</h2>
+<p>矢印の番号は、図の下の説明の番号と対応する</p>
+<p>コンテンツを見てどんな感情を喚起されたかの情報を蓄積して、判定の基準に反映する流れ。情報の取り方は次の 2 つ</p>
+<ul>
+  <li>つぶやき: A〜D (<a href="architecture.html#types">行動の 4 つの型</a>) に当たるコンテンツだと自覚したときに、本人が感情的な影響を入力欄に書く (図の 1〜2)</li>
+  <li>振り返り: メンタルに悪い変化があった時期に繰り返し・長く見ていたコンテンツを、利用の記録から候補として挙げ、週に 1 回ほど本人が見て、実際にどうだったかを判定の基準に反映する (図の 3〜8)</li>
+</ul>
+<p>どちらも案で、採否は決まっていない。Cloudflare の列は省いた</p>
+<div class="figure" id="seq-review"></div>
+<ol class="steps">
+  <li><span class="tag c">案</span>本人が、A〜D に当たるコンテンツだと自覚したときに、感情的な影響を入力欄につぶやく。文を書かずに、感情を 1 回のタップで選ぶだけでも送れる</li>
+  <li><span class="tag c">案</span>サーバーが、書いた文のまま、時刻とそのとき開いていたページを付けて、つぶやきの表に追記する</li>
+  <li><span class="tag c">案</span>週に 1 回ほど、サーバーが候補を選ぶ。メンタルの入力が「悪化」だった日とその前の数日に、繰り返し・長く見ていたコンテンツを SQL で選ぶ</li>
+  <li><span class="tag c">案</span>サーバーが候補のコンテンツの情報とつぶやきの文を外部の AI の API へ送る。つぶやきの文を AI に読ませてよいことは決まっている</li>
+  <li><span class="tag c">案</span>AI が候補を主題ごとにまとめて返す</li>
+  <li><span class="tag c">案</span>サーバーが、候補とつぶやきを並べた振り返りの一覧を拡張に返す</li>
+  <li><span class="tag c">案</span>本人が候補ごとに、登録する (A〜D のどれか)・該当しない・保留のどれかを選ぶ。登録するときは、似た内容を見えなくする範囲も選ぶ (2 の表)</li>
+  <li><span class="tag c">案</span>サーバーが選択を保存する。「登録する」は判定の基準に反映し、「該当しない」は次から候補に挙げない</li>
+</ol>
+<h2>2. 似た内容を見えなくする範囲</h2>
+<p>どの範囲にしたいかは場合による。範囲を 1 つに決めず、登録のたびに選ぶ形を案にしている</p>
+<table>
+  <tr><th>範囲</th><th>見えなくなるもの</th><th>判定に使う情報</th></tr>
+  <tr><td>このコンテンツだけ</td><td>その動画・記事</td><td>コンテンツの ID</td></tr>
+  <tr><td>投稿者</td><td>同じチャンネル・同じ書き手のもの</td><td>チャンネルや書き手の ID</td></tr>
+  <tr><td>主題</td><td>サイトをまたいで、同じ主題のもの</td><td>ジャンルと感情の AI 所見</td></tr>
+  <tr><td>サイト</td><td>そのサイトの全体</td><td>ドメイン</td></tr>
+</table>
+<h2>3. つぶやきの入力欄についての案</h2>
+<table>
+  <tr><th>項目</th><th>内容</th><th>状態</th></tr>
+  <tr><td>1 回のタップで送る</td><td>文を書くのも面倒なときのために、感情 (怒り・不安・悲しみ・楽しい・何もない、など) を 1 回のタップで選ぶだけでも送れるようにする</td><td><span class="tag c">案</span>必ず残したい案</td></tr>
+  <tr><td>簡単に開ける</td><td>PC はキーボードのショートカットで開く。Android は拡張の画面を開くまでの手数が多い見込みなので、ページの隅に小さなボタンを表示する。実際の手数は端末で試して確かめる</td><td><span class="tag c">案</span></td></tr>
+  <tr><td>文のまま保存する</td><td>追記だけの表にする。あとから分類の仕方を変えても、元の文が残る</td><td><span class="tag c">案</span></td></tr>
+  <tr><td>ページを自動で付ける</td><td>時刻と、そのとき開いていたページ (URL、動画ならチャンネル) を付ける。本人が入力するのは感情だけで済む</td><td><span class="tag c">案</span></td></tr>
+</table>
+<h2>4. つぶやきと振り返りの 2 つがよいと考える理由</h2>
+<ul>
+  <li>つぶやきは、入力を強制しない。自覚したときだけ書くので、毎回尋ねる形と違い、面倒になって使わなくなる心配が小さい</li>
+  <li>振り返りは、推定の結果をそのまま基準にしない。「悪い時期によく見ていた」は原因ではなく結果のこともある (気分が沈んだから見た)。本人が振り返って決める段を挟むので、この取り違えを本人が正せる</li>
+  <li>振り返りでは、判定の基準を変えるのが、落ち着いているときになる。規則を落ち着いているときに本人が決める、という方針と同じ</li>
+</ul>
+<p class="note">振り返りは、メンタルの入力が毎日続いていることが前提になる。入力のない日が多いと「悪い時期」を決められない。休日も含めて入力を続けやすい形にする必要がある</p>
+</main>
+
+<script src="diagram.js"></script>
+<script>
+sequence('seq-review', ['拡張', 'Rust のサーバー', 'PostgreSQL', '外部の AI'], [
+  { from: 0, to: 1, label: 'つぶやき・感情', cand: true },
+  { from: 1, to: 2, label: 'つぶやきの表に追記', cand: true },
+  { from: 2, to: 1, label: '候補を選ぶ (SQL)', cand: true },
+  { from: 1, to: 3, label: '候補の情報', cand: true },
+  { from: 3, to: 1, label: '主題ごとのまとめ', cand: true },
+  { from: 1, to: 0, label: '振り返りの一覧', cand: true },
+  { from: 0, to: 1, label: '本人の選択', cand: true },
+  { from: 1, to: 2, label: '選択を保存', cand: true },
+]);
+</script>
+</body>
+</html>

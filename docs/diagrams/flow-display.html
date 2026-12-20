@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mizaru: 表示の判断と介入画面の流れ</title>
+<link rel="stylesheet" href="diagram.css">
+</head>
+<body>
+<main>
+<h1>mizaru: 表示の判断と介入画面の流れ</h1>
+<p class="meta">作成: 2026-12-19、更新: 2026-12-20<br>
+開こうとしたページをどう表示するかを規則が決め、介入画面を表示するまでの図<br>
+行動の 4 つの型 (A〜D) と主な言葉の説明は、<a href="architecture.html#types">全体の構成</a> にある。言葉の定義の全文は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧)<br>
+決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録) にある。決定が変わったら、この図も直す</p>
+<nav class="pages">
+<ul>
+  <li><a href="architecture.html">全体の構成</a>: 行動の 4 つの型、主な言葉、部品の関係、部品ごとの決定と案、決まっていないこと</li>
+  <li><a href="flow-recording.html">記録を蓄える流れ</a>: 閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</li>
+  <li><span class="here">表示の判断と介入画面の流れ</span> (このページ): 表示の判断、介入画面、検索への介入、閲覧の目的の宣言、AI 概要、登録</li>
+  <li><a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a>: コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</li>
+  <li><a href="flow-reflection.html">つぶやきと振り返りの流れ</a>: 感情の入力と、週ごとの振り返り</li>
+</ul>
+</nav>
+
+<h2>図の読み方</h2>
+<div class="legend">
+  <span><svg viewBox="0 0 44 14"><rect class="box" x="1" y="1" width="42" height="12" rx="3"/></svg>実線の枠と ●: 決まったこと</span>
+  <span><svg viewBox="0 0 44 14"><rect class="box cand" x="1" y="1" width="42" height="12" rx="3"/></svg>破線の枠と ○: 案。採否は決まっていない</span>
+  <span><svg viewBox="0 0 44 14"><line class="flow" x1="2" y1="7" x2="42" y2="7"/></svg>実線の矢印: 決まっている経路</span>
+  <span><svg viewBox="0 0 44 14"><line class="flow cand" x1="2" y1="7" x2="42" y2="7"/></svg>破線の矢印: 案の経路</span>
+</div>
+
+<p>矢印の番号は、図の下の説明の番号と対応する。Cloudflare を通る矢印には、Cloudflare の列の上に丸印を付けた</p>
+
+<h2>1. 表示の判断: 開こうとしているページをどう表示するかを決める</h2>
+<div class="figure" id="seq-judge"></div>
+<ol class="steps">
+  <li><span class="tag d">決定</span>本人が登録したサイトや検索結果のページを開こうとすると、拡張が検知し、判断待ちサスペンド (何も書いていない覆い) で元のページを隠す。未登録のサイトでは表示の判断をしない</li>
+  <li><span class="tag d">決定</span>拡張がサーバーに表示の判断を頼む。規則はサーバーにある</li>
+  <li><span class="tag c">案</span>サーバーが規則の入力を読む。入力は、ページの登録 (A〜D)、今日と直近の利用時間、体調、メンタルの変化、有効な宣言、AI 所見</li>
+  <li><span class="tag d">決定</span>サーバーが入力と時刻を表示の判断に渡す。表示の判断は純粋関数で、データベースの読み書きは関数の外で行う。結果を AI には決めさせない</li>
+  <li><span class="tag d">決定</span>サーバーが結果の種類を拡張に返す</li>
+  <li><span class="tag d">決定</span>拡張が結果に応じて表示を切り替える。介入画面は、元のページに重ねて表示する (2)</li>
+</ol>
+<p>表示の判断の結果は次の 5 種類 (2026-12-20 決定)。有効な宣言が 1 つも無いときは、「何となくブラウジングしている」として扱う</p>
+<table>
+  <tr><th>結果</th><th>拡張の動作</th><th>使う状況</th></tr>
+  <tr><td>表示する</td><td>判断待ちサスペンドを外す</td><td>懸念がない</td></tr>
+  <tr><td>一部を隠して表示する</td><td>そのページの一覧に選別を使い、隠すと決まったコンテンツを隠して印を残す (<a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a>)</td><td>一覧のあるページ</td></tr>
+  <tr><td>本人に確認する</td><td>判断移譲画面を重ねる。今日の利用時間、体調、メンタルの変化を見せ、続行して閲覧するかを本人が選ぶ</td><td><span class="tag d">決定</span>有効な宣言が無く、懸念は少し残るが、すぐ止めるほどではない</td></tr>
+  <tr><td>概要だけを表示する</td><td>AI 概要画面を重ねる。元のページの代わりに、煽りのない文体の概要を表示する (5)</td><td>元のページは見せず、内容だけを伝える</td></tr>
+  <tr><td>閲覧を止めさせる</td><td>ブロック画面を重ねる。今は開けないことを伝える</td><td>今は開かせない</td></tr>
+</table>
+<ul>
+  <li>「使う状況」のうち、決まっているのは「本人に確認する」だけ。ほかは案</li>
+  <li>「棚上げ」(調べたいことを翌日以降に回す) は 5 種類に入っていない。要るかどうかは決まっていない (<a href="architecture.html">全体の構成</a> の「決まっていないこと」)</li>
+  <li><span class="tag c">案</span>C (開いた先で引き込まれる) に当たるページの部品 (煽る見出し、関連記事の欄) は、規則を通さず、拡張が持つ一覧で隠す</li>
+</ul>
+
+<h2>2. 介入画面を元のページに重ねる</h2>
+<p>介入画面は、拡張のコンテントスクリプトで元のページに重ねる (2026-12-19 決定)</p>
+<table>
+  <tr><th>介入画面</th><th>目的</th><th>表示する時点</th></tr>
+  <tr><td>判断待ちサスペンド</td><td>何も書いていない覆いで元のページを隠す</td><td>ページを開いてから、表示の判断の結果が届くまで</td></tr>
+  <tr><td>判断移譲画面</td><td>利用の状況を見せて、続行してページを閲覧するかの判断を本人に任せる</td><td>結果が「本人に確認する」のとき</td></tr>
+  <tr><td>AI 概要画面</td><td>元のページの代わりに、AI がまとめた概要を表示する</td><td>結果が「概要だけを表示する」のとき</td></tr>
+  <tr><td>ブロック画面</td><td>今は開けないことを伝える</td><td>結果が「閲覧を止めさせる」のとき</td></tr>
+  <tr><td>宣言引き止め画面</td><td>宣言を思いとどまる機会を設ける</td><td>宣言の受け入れ判定を用意する場合 (4)</td></tr>
+</table>
+<p>重ねる形に決めた理由。採らなかった候補 (タブを拡張の中のページやサーバーのページへ切り替える形) との比較は、<a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> の「介入画面の配信」にある</p>
+<ul>
+  <li>ほかの方法では、ブラウザバックなどの操作をされたときの扱いが複雑になる</li>
+  <li>重ねる形の弱点は、ほかの候補の弱点より明らかに軽く、利用者としても許容できる</li>
+</ul>
+<p>重ねる形で作るときに気を付ける点</p>
+<ul>
+  <li><span class="tag c">案</span>元のページが一瞬見えるのを減らす。コンテントスクリプトをページの読み込みの最初に動かし、表示の判断の結果が届くまで判断待ちサスペンドでページを隠す</li>
+  <li><span class="tag c">案</span>重ねている間は、下のページの動画の再生を止める。止めないと音が聞こえる</li>
+  <li><span class="tag c">案</span>ページを読み込まずに URL が変わるサイト (YouTube など) では、URL の変化を拡張が検知して、表示の判断をやり直す</li>
+  <li><span class="tag u">未決定</span>介入画面の文言と選択肢を、拡張に入れるか、API の応答で受け取るか。拡張に入れると、直すたびに拡張を作り直す</li>
+  <li><span class="tag u">未決定</span>本人が自分で開く画面 (振り返り、計測の結果、体調の入力、登録) をどこが配信するか</li>
+</ul>
+
+<h2>3. 検索への介入</h2>
+<p>検索する行為そのものを対象にする。検索結果を隠したまま、AI が検索語の AI 所見を生成し、それを受け取った表示の判断が結果を決める (2026-12-20 決定)</p>
+<ul>
+  <li><span class="tag d">決定</span>検索語は毎回 AI に渡す。語の一致で見る規則は、言い換えで回避できるため</li>
+  <li><span class="tag d">決定</span>AI が返すのは、有効な宣言のどれに該当するかと、想起される検索結果の性質。出力は決まった選択肢に限る</li>
+  <li><span class="tag d">決定</span>表示するかどうかは AI に決めさせず、表示の判断が決める。体調やメンタルの記録は AI に渡さない</li>
+  <li><span class="tag d">決定</span>検索したくなった理由は尋ねない。当初は尋ねる案だったが、返答の使い道が記録に残すことしか決まっていなかったので無くした</li>
+  <li><span class="tag u">未決定</span>AI の応答を待つ時間をどこまで許すか。AI につながらないときに、検索結果を表示するか隠したままにするか</li>
+</ul>
+
+<h3>3-1. 検索の入口と、拡張が捕まえる場所</h3>
+<p>検索の入口は 3 つあるが、どれも最後は、検索語の入った検索結果の URL を開く。拡張はその時点で捕まえる</p>
+<p>捕まえ方の候補は 3 つ挙がった。アから始め、最終的にアとウを組み合わせる (2026-12-19 決定)</p>
+<div class="figure">
+<svg viewBox="0 0 880 290" role="img" aria-label="検索の 3 つの入口と、検索結果のページ、自分のページの関係">
+  <rect class="group" x="10" y="10" width="232" height="270" rx="10"/>
+  <text class="group-label" x="22" y="32">検索の入口</text>
+  <rect class="box" x="24" y="44" width="204" height="58" rx="8"/>
+  <text class="title" x="36" y="68">アドレスバー</text>
+  <text class="small" x="36" y="88">スマホではほとんどがこれ</text>
+  <rect class="box" x="24" y="124" width="204" height="58" rx="8"/>
+  <text class="title" x="36" y="148">検索サイトの中の検索欄</text>
+  <text class="small" x="36" y="168">結果のページで検索し直すなど</text>
+  <rect class="box" x="24" y="204" width="204" height="58" rx="8"/>
+  <text class="title" x="36" y="228">サイトの中の検索</text>
+  <text class="small" x="36" y="248">YouTube など</text>
+
+  <rect class="box" x="312" y="34" width="216" height="78" rx="8"/>
+  <text class="title" x="324" y="58">自分のページ</text>
+  <text x="324" y="80">● ウ: ここで表示の判断を頼む</text>
+  <text class="small" x="324" y="100">あとで足す。検索サイトには届かない</text>
+
+  <rect class="box" x="600" y="104" width="266" height="100" rx="8"/>
+  <text class="title" x="612" y="128">検索結果のページ</text>
+  <text x="612" y="150">● ア: 結果を隠して表示の判断を頼む</text>
+  <text class="small" x="612" y="172">ここから始める</text>
+  <text class="small" x="612" y="190">検索語は検索サイトに届いている</text>
+
+  <line class="flow" x1="230" y1="73" x2="310" y2="73" marker-end="url(#ah)"/>
+  <path class="flow" d="M530,73 H566 V128 H598" marker-end="url(#ah)"/>
+  <text class="small" x="536" y="62">通すときだけ</text>
+  <line class="flow" x1="230" y1="153" x2="598" y2="153" marker-end="url(#ah)"/>
+  <path class="flow" d="M230,233 H566 V180 H598" marker-end="url(#ah)"/>
+</svg>
+</div>
+<table>
+  <tr><th>候補</th><th>仕組み</th><th>検索語が検索サイトへ届くか</th><th>状態</th></tr>
+  <tr><td>ア. 検索結果のページに重ねる</td><td>結果の URL でコンテントスクリプトを最初に動かし、結果を隠したまま表示の判断を頼む。検索語は URL から読む</td><td>届く。結果は読み込まれるが、表示されない</td><td><span class="tag d">決定</span>ここから始める</td></tr>
+  <tr><td>イ. 通信を送る前に止める</td><td>拡張が結果の URL への通信を止め、拡張の中のページへ切り替える</td><td>届かない</td><td>採らない。この形にする必要はないと判断した</td></tr>
+  <tr><td>ウ. 既定の検索エンジンを自分の URL にする</td><td>アドレスバーの検索が自分の用意したページへ行く。そのページで拡張が表示の判断を頼む</td><td>届かない</td><td><span class="tag d">決定</span>最終的にアと組み合わせるつもり</td></tr>
+</table>
+<p class="note">ウを足すまでは、アドレスバーの検索も直接、検索結果のページへ行く。ウを足したあとも、検索サイトを直接開いた検索とサイトの中の検索はアで捕まえる</p>
+
+<h3>3-2. アの流れ: 検索結果のページに重ねる</h3>
+<p>Cloudflare と PostgreSQL の列は省いた</p>
+<div class="figure" id="seq-search-a"></div>
+<ol class="steps">
+  <li>本人が検索する。入口はどれでもよい。検索語は検索サイトへ届く</li>
+  <li>検索サイトが結果のページを返す</li>
+  <li><span class="tag d">決定</span>拡張が、ページの読み込みの最初に、判断待ちサスペンドで結果を隠す。検索語は URL から読む</li>
+  <li><span class="tag d">決定</span>拡張が検索語をサーバーへ送り、表示の判断を頼む</li>
+  <li><span class="tag d">決定</span>サーバーが、検索語と有効な宣言を外部の AI へ送る</li>
+  <li><span class="tag d">決定</span>AI が検索語の AI 所見を返す</li>
+  <li><span class="tag d">決定</span>サーバーが検索語を記録し、検索語の AI 所見、体調、メンタルの変化、利用時間、時刻を表示の判断に渡す</li>
+  <li><span class="tag d">決定</span>サーバーが結果の種類を拡張に返す</li>
+  <li><span class="tag d">決定</span>拡張が結果に応じて表示を切り替える。表示するときは判断待ちサスペンドを外す。ほかの結果では、判断移譲画面・AI 概要画面・ブロック画面のどれかを重ねる</li>
+  <li><span class="tag c">案</span>拡張が、通した検索語を短い時間だけ覚えておく。同じ検索語の結果では表示の判断をやり直さない</li>
+</ol>
+<p class="note"><span class="tag c">案</span>同じ検索語の AI 所見は、サーバーが保存して使い回す</p>
+
+<h3>3-3. ウを足したあとの、アドレスバーからの流れ</h3>
+<p>サーバーとのやり取り (アの 4〜8) は同じなので、1 つにまとめた</p>
+<div class="figure" id="seq-search-u"></div>
+<ol class="steps">
+  <li><span class="tag d">決定</span>本人がアドレスバーで検索する。既定の検索エンジンを自分の URL にしてあるので、自分のページが開く。検索サイトには何も届かない</li>
+  <li><span class="tag c">案</span>拡張が、自分のページで検索語を URL から読む</li>
+  <li><span class="tag c">案</span>拡張がサーバーに表示の判断を頼み、結果の種類を受け取る (アの 4〜8 と同じ)</li>
+  <li><span class="tag c">案</span>表示するときだけ、拡張が検索サイトの結果のページを開く</li>
+  <li><span class="tag c">案</span>通した検索語なので、結果のページではアの表示の判断をやり直さない</li>
+</ol>
+
+<div class="warn">
+<p>確かめていないこと (資料や端末で確かめる前の見込み)</p>
+<ul>
+  <li>拡張から既定の検索エンジンを設定する機能が Android の Firefox で使えるか。使えなくても、設定画面から検索エンジンを手で足せる見込み</li>
+  <li>ウで、検索語を URL の # の後ろに入れて、自分のページを置いたサーバーにも届かない形にできるか</li>
+  <li>アドレスバーに入力している途中の文字は、検索候補の表示のために検索サイトへ送られている。Firefox の設定で止められる</li>
+</ul>
+</div>
+
+<h2>4. 閲覧の目的の宣言</h2>
+<p>腰を据えて特定の話題を調べたいときに、本人が自分から宣言する (2026-12-20 決定)。Cloudflare の列は省いた</p>
+<div class="figure" id="seq-declare"></div>
+<ol class="steps">
+  <li><span class="tag d">決定</span>本人が、主題と、これから調べる時間の長さを宣言する。入力欄の形は決まっていない</li>
+  <li><span class="tag d">決定</span>拡張が宣言をサーバーへ送る</li>
+  <li><span class="tag u">未決定</span>宣言の受け入れ判定 (宣言してよいタイミングかを、規則がその場で決める) を用意するかは、今後決める。用意しない間は、宣言はそのまま有効になる</li>
+  <li><span class="tag d">決定</span>サーバーが宣言を保存する。宣言した時間の間は有効になる</li>
+  <li><span class="tag u">未決定</span>受け入れ判定を用意する場合、結果がよくなかったときは、思いとどまる機会として拡張が宣言引き止め画面を重ねる</li>
+</ol>
+<ul>
+  <li><span class="tag d">決定</span>宣言した時間の間は、主題に合うコンテンツについて、規則による制限を緩める。有効な宣言は、表示の判断と選別の入力になる</li>
+  <li><span class="tag d">決定</span>有効な宣言が 1 つも無いときは、「何となくブラウジングしている」として扱う</li>
+  <li><span class="tag d">決定</span>宣言してよいかを AI には決めさせない</li>
+  <li><span class="tag u">未決定</span>宣言引き止め画面の形。AI と相談する形と、数字を見せて本人に委ねる形の両方を、実際に使って比べる</li>
+  <li><span class="tag u">未決定</span>目的の文 (「〜のために」) を含めるか、主題に合うかの決め方、止められた直後の宣言の扱い、D を対象から外すか</li>
+</ul>
+
+<h2>5. AI 概要</h2>
+<p>AI の API はサーバーから呼ぶ (2026-12-19 決定)。拡張から直接は呼ばない。Cloudflare の列は省いた</p>
+<div class="figure" id="seq-ai"></div>
+<ol class="steps">
+  <li><span class="tag c">案</span>表示の判断の結果が「概要だけを表示する」のとき、拡張が概要をサーバーに頼む</li>
+  <li><span class="tag c">案</span>サーバーが、検索語や記事の URL を外部の AI の API へ送る</li>
+  <li><span class="tag c">案</span>AI が代わりに調べ、煽りのない文体で概要を返す</li>
+  <li><span class="tag c">案</span>サーバーが概要を拡張へ返し、拡張が AI 概要画面に表示する</li>
+</ol>
+
+<h2>6. 登録</h2>
+<div class="figure" id="seq-register"></div>
+<ol class="steps">
+  <li><span class="tag d">決定</span>開いているサイトを、拡張のメニューから表示の判断の対象に登録する。A〜D のどれかを選ぶ。登録の単位と解除の扱いは <span class="tag u">未決定</span></li>
+  <li><span class="tag c">案</span>サーバーが、登録したサイトの一覧に行を足す。規則は書き換えない</li>
+  <li><span class="tag c">案</span>登録した時点で、今開いているページにも表示の判断を行う (1 の流れ)</li>
+</ol>
+</main>
+
+<script src="diagram.js"></script>
+<script>
+var MAIN = ['拡張', 'Cloudflare', 'Rust のサーバー', 'PostgreSQL'];
+
+sequence('seq-judge', MAIN, [
+  { from: 0, to: 0, label: '検知して隠す' },
+  { from: 0, to: 2, via: 1, label: '表示の判断を頼む' },
+  { from: 3, to: 2, label: '規則の入力を読む', cand: true },
+  { from: 2, to: 2, label: '表示の判断' },
+  { from: 2, to: 0, via: 1, label: '結果の種類' },
+  { from: 0, to: 0, label: '表示を切り替える' },
+]);
+
+sequence('seq-search-a', ['検索サイト', '本人', '拡張', 'Rust のサーバー', '外部の AI'], [
+  { from: 1, to: 0, label: '検索する' },
+  { from: 0, to: 2, label: '結果のページ' },
+  { from: 2, to: 2, label: '結果を隠す' },
+  { from: 2, to: 3, label: '検索語' },
+  { from: 3, to: 4, label: '検索語と宣言' },
+  { from: 4, to: 3, label: 'AI 所見' },
+  { from: 3, to: 3, label: '表示の判断' },
+  { from: 3, to: 2, label: '結果の種類' },
+  { from: 2, to: 2, label: '結果に応じて表示' },
+  { from: 2, to: 2, label: '通した語を覚える', cand: true },
+]);
+
+sequence('seq-search-u', ['自分のページ', '本人', '拡張', '検索サイト'], [
+  { from: 1, to: 0, label: 'アドレスバーで検索' },
+  { from: 2, to: 2, label: '検索語を読む', cand: true },
+  { from: 2, to: 2, label: '表示の判断を頼む', cand: true },
+  { from: 2, to: 3, label: '表示するときだけ開く', cand: true },
+  { from: 2, to: 2, label: 'やり直さない', cand: true },
+]);
+
+sequence('seq-declare', ['本人', '拡張', 'Rust のサーバー', 'PostgreSQL'], [
+  { from: 0, to: 1, label: '主題と時間の長さ' },
+  { from: 1, to: 2, label: '宣言' },
+  { from: 2, to: 2, label: '受け入れ判定', cand: true },
+  { from: 2, to: 3, label: '宣言を保存' },
+  { from: 2, to: 1, label: '引き止め画面', cand: true },
+]);
+
+sequence('seq-ai', ['拡張', 'Rust のサーバー', 'PostgreSQL', '外部の AI'], [
+  { from: 0, to: 1, label: '概要を頼む', cand: true },
+  { from: 1, to: 3, label: '検索語や URL', cand: true },
+  { from: 3, to: 1, label: '概要', cand: true },
+  { from: 1, to: 0, label: '概要', cand: true },
+]);
+
+sequence('seq-register', MAIN, [
+  { from: 0, to: 2, via: 1, label: 'サイトと分類' },
+  { from: 2, to: 3, label: '一覧に行を足す', cand: true },
+  { from: 2, to: 2, label: '表示の判断 (1 の流れ)', cand: true },
+]);
+</script>
+</body>
+</html>

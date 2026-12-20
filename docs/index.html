@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mizaru: 構成とデータの流れの図</title>
+<link rel="stylesheet" href="diagrams/diagram.css">
+</head>
+<body>
+<main>
+<h1>mizaru: 構成とデータの流れの図</h1>
+<p>mizaru は、ネットを見ているうちに引き寄せられるコンテンツを減らすために、Firefox の拡張とサーバーで閲覧の環境を作り替える仕組み。目的と動機は <a href="https://github.com/0918nobita/mizaru">リポジトリの README</a> にある</p>
+<h2>図</h2>
+<p>全体の構成から順に読む</p>
+<ol>
+  <li><a href="diagrams/architecture.html">全体の構成</a>: 行動の 4 つの型、主な言葉、部品の関係、部品ごとの決定と案、決まっていないこと</li>
+  <li><a href="diagrams/flow-recording.html">記録を蓄える流れ</a>: 閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</li>
+  <li><a href="diagrams/flow-display.html">表示の判断と介入画面の流れ</a>: 表示の判断、介入画面、検索への介入、閲覧の目的の宣言、AI 概要、登録</li>
+  <li><a href="diagrams/flow-ai-findings.html">AI 所見の生成と選別の流れ</a>: コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</li>
+  <li><a href="diagrams/flow-reflection.html">つぶやきと振り返りの流れ</a>: 感情の入力と、週ごとの振り返り</li>
+</ol>
+<h2>文書</h2>
+<ul>
+  <li><a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">設計の記録</a>: 決定とその理由、採らなかった案</li>
+  <li><a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">用語の一覧</a></li>
+  <li><a href="https://github.com/0918nobita/mizaru/blob/main/docs/roadmap.md">進め方と、未決定のこと</a></li>
+</ul>
+</main>
+</body>
+</html>

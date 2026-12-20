@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mizaru: 全体の構成</title>
+<link rel="stylesheet" href="diagram.css">
+</head>
+<body>
+<main>
+<h1>mizaru: 全体の構成</h1>
+<p class="meta">作成: 2026-12-19、更新: 2026-12-20<br>
+mizaru (仮の名前) は、ネットを見ているうちに引き寄せられるコンテンツを減らすために、Firefox の拡張とサーバーで閲覧の環境を作り替える仕組み<br>
+このページは、決めたことと候補に挙がっていることを図にしたもの。決定が変わったら図も直す<br>
+決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録)、言葉の定義は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧) にある<br>
+図は最終の構成。仕組みが有用だと分かるまで、VPS・Tunnel・Access の整備は後回しにする</p>
+<nav class="pages">
+<ul>
+  <li><span class="here">全体の構成</span> (このページ): 行動の 4 つの型、主な言葉、部品の関係、部品ごとの決定と案、決まっていないこと</li>
+  <li><a href="flow-recording.html">記録を蓄える流れ</a>: 閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</li>
+  <li><a href="flow-display.html">表示の判断と介入画面の流れ</a>: 表示の判断、介入画面、検索への介入、閲覧の目的の宣言、AI 概要、登録</li>
+  <li><a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a>: コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</li>
+  <li><a href="flow-reflection.html">つぶやきと振り返りの流れ</a>: 感情の入力と、週ごとの振り返り</li>
+</ul>
+</nav>
+
+<h2>図の読み方</h2>
+<div class="legend">
+  <span><svg viewBox="0 0 44 14"><rect class="box" x="1" y="1" width="42" height="12" rx="3"/></svg>実線の枠と ●: 決まったこと</span>
+  <span><svg viewBox="0 0 44 14"><rect class="box cand" x="1" y="1" width="42" height="12" rx="3"/></svg>破線の枠と ○: 案。採否は決まっていない</span>
+  <span><svg viewBox="0 0 44 14"><line class="flow" x1="2" y1="7" x2="42" y2="7"/></svg>実線の矢印: 決まっている経路</span>
+  <span><svg viewBox="0 0 44 14"><line class="flow cand" x1="2" y1="7" x2="42" y2="7"/></svg>破線の矢印: 案の経路</span>
+</div>
+
+<h2 id="types">対象にする行動の 4 つの型 (A〜D の分類)</h2>
+<p>mizaru が対象にするものは、サイトの名前ではなく行動の型で 4 つに分けている。図や説明の A〜D はこの型を指す。本人がサイトなどを登録するときに、どの型かを選ぶ</p>
+<table>
+  <tr><th>型</th><th>例</th><th>何が起きているか</th><th>対策の方向</th></tr>
+  <tr><td>A. 流れてくるものを開く</td><td>YouTube のホーム・関連動画、ニュースの一覧</td><td>自分で選んでいない記事や動画が並び、目を引くものを開く</td><td>並ぶものを選んで隠す</td></tr>
+  <tr><td>B. 自分から検索する</td><td>症状の検索、気になった事件や話題の検索</td><td>不安や気がかりを解消しようとして調べ、調べるほど続く</td><td>検索結果を表示する前に、表示の判断を行う</td></tr>
+  <tr><td>C. 開いた先で引き込まれる</td><td>検索結果に並ぶ煽る見出し、記事の下の関連記事</td><td>目的の情報の周りに、次を開かせる仕掛けがある</td><td>関連記事の欄などページの部品を隠す</td></tr>
+  <tr><td>D. 習慣として開く</td><td>ポルノ関連のサイト</td><td>何かを見かけて開くのではなく、決まった状況で自分から開く</td><td>開く状況 (時間帯・体調) に合わせて制限する</td></tr>
+</table>
+
+<h2 id="terms">主な言葉</h2>
+<p>5 つのページに繰り返し出てくる言葉。定義の全文と具体例は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> にある</p>
+<table>
+  <tr><th>言葉</th><th>意味</th></tr>
+  <tr><td>計測</td><td>拡張が、何をどのくらいの時間開いていたかを記録すること</td></tr>
+  <tr><td>登録</td><td>本人が、サイトなどを A〜D の分類を付けて mizaru の対象に加えること</td></tr>
+  <tr><td>規則</td><td>本人が書いて調整する関数。表示の判断と選別がある。AI は使わない</td></tr>
+  <tr><td>表示の判断</td><td>開こうとしているページをどう表示するかを決める規則</td></tr>
+  <tr><td>選別</td><td>一覧の中のコンテンツ (動画や記事) を 1 件ずつ、隠すか残すかを決める規則</td></tr>
+  <tr><td>AI 所見</td><td>AI がコンテンツや検索語を読んで返す、内容の性質を表す値。規則の入力になる</td></tr>
+  <tr><td>介入画面</td><td>表示の判断の結果を受けて、拡張が元のページに重ねる画面</td></tr>
+  <tr><td>宣言</td><td>これから調べる主題と時間の長さを、本人が自分から伝えること。その時間の間は、主題に合うコンテンツの制限を緩める</td></tr>
+</table>
+
+<h2>鍵になる考え方</h2>
+<ul>
+  <li>一般的な SNS や動画サイトは、レコメンド機能で「長い時間滞在される傾向の認められたコンテンツ」を提示してくる。その多くは怒りを喚起する内容だ</li>
+  <li>それを見ないこと、類似のコンテンツに誘導されないことが、メンタルヘルスに一番効果がある</li>
+  <li>そのために、滞在時間、内容の方向性・ジャンル、喚起された感情の情報を蓄積し、判定の基準に反映する</li>
+</ul>
+<p>この考え方を受けて、次の 3 つを構成に入れた</p>
+<ul>
+  <li>コンテンツごとに AI 所見を保存する表</li>
+  <li>コメント欄を AI が読んで AI 所見を生成する処理。流れは <a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a> にある</li>
+  <li>本人のつぶやきの入力と、週ごとの振り返り。流れは <a href="flow-reflection.html">つぶやきと振り返りの流れ</a> にある</li>
+</ul>
+
+<h2>1. 部品の関係</h2>
+<p>部品は 5 か所に分かれる。端末の Firefox で動く拡張、入口の Cloudflare、VPS の中のサーバーとデータベース、外部の AI の API、コメントを取得するサイトの API。<br>
+拡張は VPS に直接つながず、必ず Cloudflare を通る。VPS は外から接続できるポートを 1 つも開けない</p>
+
+<div class="figure">
+<svg viewBox="0 0 880 722" role="img" aria-label="拡張、Cloudflare、Rust のサーバー、PostgreSQL、サイトの API、外部の AI、Mac の関係">
+  <!-- 外部の AI -->
+  <rect class="box cand" x="600" y="4" width="264" height="74" rx="8"/>
+  <text class="title" x="614" y="26">外部の AI の API</text>
+  <text x="614" y="47">○ AI 概要の作成</text>
+  <text x="614" y="68">● AI 所見の生成 (コンテンツ・検索語)</text>
+
+  <!-- サイトの API -->
+  <rect class="box cand" x="380" y="4" width="206" height="58" rx="8"/>
+  <text class="title" x="394" y="26">サイトの API</text>
+  <text x="394" y="47">○ YouTube のコメントの取得</text>
+
+  <!-- 端末 -->
+  <rect class="group" x="16" y="110" width="250" height="362" rx="10"/>
+  <text class="group-label" x="28" y="132">端末 (PC と Android)</text>
+  <rect class="box" x="30" y="144" width="222" height="314" rx="8"/>
+  <text class="title" x="42" y="168">Firefox の拡張</text>
+  <text x="42" y="194">● 閲覧の計測 (すべてのサイト)</text>
+  <text x="42" y="218">● 表示の判断の対象への登録</text>
+  <text x="42" y="242">○ 体調・メンタルの入力</text>
+  <text x="42" y="266">● 介入画面をページに重ねて表示</text>
+  <text x="42" y="290">● 閲覧の目的の宣言の入力</text>
+  <text x="42" y="314">○ 関連記事の欄などを隠す</text>
+  <text x="42" y="338">● 選別の結果で一覧から隠す</text>
+  <text x="42" y="362">○ つぶやき・感情の入力</text>
+  <text x="42" y="386">○ コメント欄の読み取り</text>
+  <text x="42" y="410">○ 週ごとの振り返り</text>
+
+  <!-- Cloudflare -->
+  <rect class="group" x="316" y="110" width="150" height="290" rx="10"/>
+  <text class="group-label" x="328" y="132">Cloudflare</text>
+  <rect class="box" x="330" y="150" width="122" height="70" rx="8"/>
+  <text class="title" x="342" y="178">Access</text>
+  <text x="342" y="200">● 本人だけを通す</text>
+  <rect class="box" x="330" y="250" width="122" height="70" rx="8"/>
+  <text class="title" x="342" y="278">Tunnel</text>
+  <text x="342" y="300">● VPS への経路</text>
+
+  <!-- VPS -->
+  <rect class="group" x="516" y="110" width="348" height="596" rx="10"/>
+  <text class="group-label" x="852" y="132" text-anchor="end">VPS</text>
+  <rect class="box" x="532" y="144" width="316" height="216" rx="8"/>
+  <text class="title" x="544" y="168">Rust のサーバー</text>
+  <text x="544" y="194">● API (OpenAPI のファイルをコードから生成)</text>
+  <text x="544" y="218">● 規則 (表示の判断・選別。純粋関数)</text>
+  <text x="544" y="242">● 閲覧の記録の受付と保存</text>
+  <text x="544" y="266">○ AI への依頼</text>
+  <text x="544" y="290">○ 外部の履歴の受付</text>
+  <text x="544" y="314">○ コメントの取得と AI 所見の保存</text>
+  <text x="544" y="338">○ 振り返りの候補の抽出</text>
+
+  <rect class="box" x="532" y="410" width="316" height="282" rx="8"/>
+  <text class="title" x="544" y="434">PostgreSQL</text>
+  <text x="544" y="460">● 閲覧の記録の表 (追記だけ)</text>
+  <text x="544" y="484">○ 集計のビュー (記録の表から作り直せる)</text>
+  <text x="544" y="508">○ コンテンツの表 (AI 所見)</text>
+  <text x="544" y="532">○ つぶやきの表 (追記だけ)</text>
+  <text x="544" y="556">○ 登録したサイトの一覧</text>
+  <text x="544" y="580">○ 体調・メンタルの入力</text>
+  <text x="544" y="604">○ 棚上げの一覧</text>
+  <text x="544" y="628">● 宣言の記録</text>
+
+  <!-- Mac -->
+  <rect class="group" x="16" y="520" width="250" height="186" rx="10"/>
+  <text class="group-label" x="28" y="542">Mac</text>
+  <rect class="box cand" x="30" y="554" width="222" height="60" rx="8"/>
+  <text class="title" x="42" y="578">取り込みのスクリプト</text>
+  <text x="42" y="600">○ Takeout、Firefox の履歴</text>
+  <rect class="box cand" x="30" y="632" width="222" height="60" rx="8"/>
+  <text class="title" x="42" y="656">分析の道具</text>
+  <text x="42" y="678">○ ノートブック、可視化</text>
+
+  <!-- 拡張 → Access → Tunnel → Rust -->
+  <line class="flow" x1="254" y1="185" x2="328" y2="185" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <text class="small" x="291" y="177" text-anchor="middle">HTTPS</text>
+  <line class="flow" x1="391" y1="222" x2="391" y2="248" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <line class="flow" x1="454" y1="285" x2="530" y2="285" marker-start="url(#ah)" marker-end="url(#ah)"/>
+
+  <!-- Rust ↔ PostgreSQL -->
+  <line class="flow" x1="690" y1="362" x2="690" y2="408" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <text class="small" x="700" y="389">SQL で読み書き</text>
+
+  <!-- Rust ↔ AI -->
+  <line class="flow cand" x1="710" y1="142" x2="710" y2="78" marker-start="url(#ah-c)" marker-end="url(#ah-c)"/>
+  <text class="small" x="720" y="104">送る文章、概要と AI 所見</text>
+
+  <!-- Rust ↔ サイトの API -->
+  <line class="flow cand" x1="575" y1="142" x2="575" y2="64" marker-start="url(#ah-c)" marker-end="url(#ah-c)"/>
+  <text class="small" x="585" y="104">コメント</text>
+
+  <!-- Mac のスクリプト → Cloudflare -->
+  <path class="flow cand" d="M254,584 H391 V402" marker-end="url(#ah-c)"/>
+  <text class="small" x="276" y="576">外部の履歴</text>
+
+  <!-- 分析の道具 → PostgreSQL -->
+  <line class="flow cand" x1="254" y1="662" x2="530" y2="662" marker-end="url(#ah-c)"/>
+  <text class="small" x="276" y="654">SQL で直接読む (つなぎ方は決まっていない)</text>
+
+  <!-- OpenAPI のファイル -->
+  <path class="flow build" d="M548,142 V92 H240 V142" marker-end="url(#ah-b)"/>
+  <text class="small" x="394" y="84" text-anchor="middle">OpenAPI のファイルから拡張の型を生成 (ビルドのとき)</text>
+</svg>
+</div>
+<p class="note">点線の矢印は通信ではなく、ビルドのときのファイルの受け渡し。<br>
+Tunnel は、VPS で動かす常駐のプログラム (cloudflared) が Cloudflare へ接続しに行く仕組み。そのため VPS の側でポートを開けずに済む</p>
+
+<h2>2. データの流れ</h2>
+<p>流れの図は、目的ごとに 4 つのページに分けた</p>
+<table>
+  <tr><th>ページ</th><th>扱う流れ</th></tr>
+  <tr><td><a href="flow-recording.html">記録を蓄える流れ</a></td><td>閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</td></tr>
+  <tr><td><a href="flow-display.html">表示の判断と介入画面の流れ</a></td><td>表示の判断、介入画面を元のページに重ねる形、検索への介入、閲覧の目的の宣言、AI 概要、登録</td></tr>
+  <tr><td><a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a></td><td>コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</td></tr>
+  <tr><td><a href="flow-reflection.html">つぶやきと振り返りの流れ</a></td><td>感情の入力と、週ごとの振り返りで判定の基準に反映する</td></tr>
+</table>
+
+<h2>3. 部品ごとの決定と案</h2>
+<table>
+  <tr><th>部品</th><th>決定</th><th>案</th></tr>
+  <tr>
+    <td>拡張</td>
+    <td><ul>
+      <li>PC と Android の Firefox で使う</li>
+      <li>計測はすべてのサイトで行い、個々の動画の ID や記事の URL を単位に記録する</li>
+      <li>開いているサイトをすぐに表示の判断の対象へ登録できる</li>
+      <li>介入画面は、元のページに重ねて表示する。種類は、判断移譲画面、AI 概要画面、ブロック画面、判断待ちサスペンド</li>
+      <li>検索への介入は、検索結果のページに重ねる形から始める。理由は尋ねない</li>
+      <li>選別で隠すと決まったコンテンツを一覧から隠し、隠した箇所に印を残す</li>
+      <li>閲覧の目的の宣言 (主題と時間の長さ) を入力できる</li>
+    </ul></td>
+    <td><ul>
+      <li>API の型は OpenAPI のファイルから生成する</li>
+      <li>つぶやきの入力欄。感情を 1 回のタップで選ぶだけでも送れる</li>
+      <li>週ごとの振り返りの画面</li>
+      <li>公式の API が無いサイトでは、開いたページのコメント欄を読んで送る</li>
+      <li>Android で常用するときは、署名付きの XPI を自分だけに配る (unlisted)</li>
+    </ul></td>
+  </tr>
+  <tr>
+    <td>Cloudflare</td>
+    <td><ul>
+      <li>Access で本人だけに制限する</li>
+      <li>Tunnel で VPS とつなぐ</li>
+    </ul></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>サーバー</td>
+    <td><ul>
+      <li>Rust で書き、VPS に置く</li>
+      <li>規則をサーバーに置く。規則は、表示の判断と選別の 2 つの関数に分ける</li>
+      <li>規則は純粋関数にし、Property-based testing を行う</li>
+      <li>表示の判断の結果は 5 種類: 表示する、一部を隠して表示する、本人に確認する、概要だけを表示する、閲覧を止めさせる</li>
+      <li>有効な宣言が無いときは、「何となくブラウジングしている」として扱う。宣言した時間の間は、主題に合うコンテンツの制限を緩める</li>
+      <li>OpenAPI は Rust のコードから生成する</li>
+    </ul></td>
+    <td><ul>
+      <li>OpenAPI の生成に utoipa、テストに proptest、データベースへの問い合わせに sqlx を使う</li>
+      <li>表示の判断の結果の種類を enum にする</li>
+      <li>宣言の受け入れ判定 (宣言を受け入れてよいかを決める規則)。用意するかは今後決める</li>
+      <li>生成した OpenAPI のファイルをコミットし、差分をレビューする</li>
+      <li>サイトの API でコメントを取得する</li>
+      <li>振り返りの候補を SQL で選ぶ</li>
+    </ul></td>
+  </tr>
+  <tr>
+    <td>データベース</td>
+    <td><ul>
+      <li>PostgreSQL にし、サーバーと同じ VPS に置く</li>
+      <li>閲覧の記録は、届いたままの形で追記だけする表に保存する</li>
+      <li>集計は、記録の表から作り直せる派生のデータにする</li>
+    </ul></td>
+    <td><ul>
+      <li>集計は最初はビューで作り、遅くなってから pg_cron に替える</li>
+      <li>外部の履歴は同じ表に、出どころの列を付けて追記する</li>
+      <li>コンテンツごとの AI 所見を保存する表と、つぶやきの表、宣言の記録を足す</li>
+    </ul></td>
+  </tr>
+  <tr>
+    <td>外部の AI</td>
+    <td><ul>
+      <li>表示の判断や選別は AI に決めさせない。本人が調整する規則が決める</li>
+      <li>検索語は毎回 AI に渡し、検索語の AI 所見 (有効な宣言のどれに該当するか、想起される検索結果の性質) を生成する</li>
+      <li>体調やメンタルの記録は AI に渡さない</li>
+      <li>サーバーから呼ぶ。拡張から直接は呼ばない</li>
+      <li>コメント欄の内容を読み、判定に反映する</li>
+      <li>つぶやきの文を読ませてよい</li>
+    </ul></td>
+    <td><ul>
+      <li>代わりに調べた概要、1 日 1 回のニュースの概要に使う</li>
+      <li>コンテンツの AI 所見の項目は「投稿者の狙い」と「視聴者の反応」の 2 種類にし、出力を決まった選択肢に限る</li>
+      <li>振り返りの候補を主題ごとにまとめる</li>
+    </ul></td>
+  </tr>
+</table>
+
+<h3>自由度を保つための 3 つの境界 (決定)</h3>
+<table>
+  <tr><th>境界</th><th>図での位置</th><th>後から替えられるもの</th></tr>
+  <tr><td>API の形を OpenAPI のファイルで固定する</td><td>拡張とサーバーの間</td><td>サーバーの言語と実行環境</td></tr>
+  <tr><td>記録は追記だけの表に保存し、集計は派生にする</td><td>サーバーと PostgreSQL の間</td><td>集計の作り方、分類の基準</td></tr>
+  <tr><td>規則は純粋関数にする</td><td>サーバーの中</td><td>規則の中身。関数だけを取り出してテストできる</td></tr>
+</table>
+
+<h2>4. 決まっていないこと</h2>
+<h3>技術構成に関わる未決定のこと</h3>
+<p class="note">決める時期ごとに並べた一覧は、<a href="https://github.com/0918nobita/mizaru/blob/main/docs/roadmap.md">roadmap.md</a> の「未決定のこと」にある</p>
+<ul>
+  <li>拡張から API を呼ぶときに Cloudflare Access をどう通すか</li>
+  <li>宣言の受け入れ判定を用意するか。用意する場合に重ねる宣言引き止め画面の形 (AI と相談するか、数字を見せて本人に委ねるか)</li>
+  <li>検索のたびに AI の応答を待つ時間をどこまで許すか。AI につながらないときに、検索結果を表示するか隠したままにするか</li>
+  <li>登録の単位と、解除の扱い</li>
+  <li>「棚上げ」(調べたいことを翌日以降に回す) の選択肢を提示する必要があるか。表示の判断の結果の 5 種類には入っていない。次の理由で、要らないかもしれないと考えている
+    <ul>
+      <li>棚上げしたくなるのは、一過性のメンタルの不安定から起こした行動であることが多い。翌日以降に再び提示されても、あまりメリットがない</li>
+      <li>本当に重要な問題なら、別の場所に個人的に書き残す</li>
+    </ul>
+  </li>
+  <li>公開されているコメントとタイトルを外部の AI の API に送ってよいか</li>
+  <li>コメントを取得する方法 (サーバーがサイトの API で取る、拡張が開いたページから読む) と、最初に対象にするサイト</li>
+  <li>AI 所見の項目</li>
+  <li>振り返りの間隔 (1 週間くらいを考えている)</li>
+  <li>似た内容を見えなくする範囲の決め方。どの範囲にしたいかは場合による</li>
+  <li>既定の検索エンジンを自分の URL にする形を足す時期と、そのページを置く場所</li>
+  <li>介入画面の文言と選択肢を、拡張に入れるか、API の応答で受け取るか</li>
+</ul>
+
+<h3>図にして気づいた点</h3>
+<p class="note">どれも決まっていない。1 つ目は候補を比べた。ほかの 3 つは、まだ検討していない</p>
+<div class="warn">
+<ul>
+  <li>本人が自分で開く画面 (振り返り、計測の結果、体調の入力、登録) をどこが配信するか。候補の比較は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> の「介入画面の配信」にある</li>
+  <li>通信できないときに拡張がどうするか。表示の判断はサーバーで行うので、サーバーにつながらないと結果を受け取れない。そのときに通すのか止めるのか、送れなかった記録を拡張に溜めておくのかを決める必要がある</li>
+  <li>Mac の分析の道具から PostgreSQL へのつなぎ方。VPS はポートを開けないので、SSH か Tunnel を経由する形になる</li>
+  <li>VPS のバックアップ。記録を置く場所が 1 か所なので、PostgreSQL のバックアップの取り方を決める必要がある。VPS の整備を始めるときに決める</li>
+</ul>
+</div>
+<p class="note">YouTube の API の利用の条件 (1 日の上限、鍵の取り方) は、2026-12-20 に Google の資料で調べた。結果は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> の「調べたこと」にある。鍵を取って試してはいない</p>
+</main>
+
+<script src="diagram.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>mizaru: AI 所見の生成と選別の流れ</title>
+<link rel="stylesheet" href="diagram.css">
+</head>
+<body>
+<main>
+<h1>mizaru: AI 所見の生成と選別の流れ</h1>
+<p class="meta">作成: 2026-12-19、更新: 2026-12-20<br>
+コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠すまでの図<br>
+行動の 4 つの型 (A〜D) と主な言葉の説明は、<a href="architecture.html#types">全体の構成</a> にある。言葉の定義の全文は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧)<br>
+決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録) にある。決定が変わったら、この図も直す</p>
+<nav class="pages">
+<ul>
+  <li><a href="architecture.html">全体の構成</a>: 行動の 4 つの型、主な言葉、部品の関係、部品ごとの決定と案、決まっていないこと</li>
+  <li><a href="flow-recording.html">記録を蓄える流れ</a>: 閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</li>
+  <li><a href="flow-display.html">表示の判断と介入画面の流れ</a>: 表示の判断、介入画面、検索への介入、閲覧の目的の宣言、AI 概要、登録</li>
+  <li><span class="here">AI 所見の生成と選別の流れ</span> (このページ): コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</li>
+  <li><a href="flow-reflection.html">つぶやきと振り返りの流れ</a>: 感情の入力と、週ごとの振り返り</li>
+</ul>
+</nav>
+
+<h2>図の読み方</h2>
+<div class="legend">
+  <span><svg viewBox="0 0 44 14"><rect class="box" x="1" y="1" width="42" height="12" rx="3"/></svg>実線の枠と ●: 決まったこと</span>
+  <span><svg viewBox="0 0 44 14"><rect class="box cand" x="1" y="1" width="42" height="12" rx="3"/></svg>破線の枠と ○: 案。採否は決まっていない</span>
+  <span><svg viewBox="0 0 44 14"><line class="flow" x1="2" y1="7" x2="42" y2="7"/></svg>実線の矢印: 決まっている経路</span>
+  <span><svg viewBox="0 0 44 14"><line class="flow cand" x1="2" y1="7" x2="42" y2="7"/></svg>破線の矢印: 案の経路</span>
+</div>
+
+<h2>1. コンテンツの AI 所見を生成し、選別して一覧から隠す</h2>
+<p>矢印の番号は、図の下の説明の番号と対応する</p>
+<p>表示の判断の結果が「一部を隠して表示する」だったページで行う。一覧があとから読み込まれて増えるときは、増えた分に対して繰り返す。Cloudflare の列は省いた</p>
+<p>コメント欄を AI が読むことと、一覧の中のコンテンツを 1 件ずつ選別することは決まっている。コメントの取得の方法と AI 所見の項目は案</p>
+<div class="figure" id="seq-label"></div>
+<ol class="steps">
+  <li><span class="tag c">案</span>拡張が、一覧 (YouTube のホームや関連動画) に並んだコンテンツの ID とタイトルをサーバーへ送る</li>
+  <li><span class="tag c">案</span>サーバーが、コンテンツの表から保存してある AI 所見を読む。AI 所見があるものは 7 へ進む</li>
+  <li><span class="tag c">案</span>AI 所見の無いものは、サーバーがサイトの API でコメントを取得する。読むのは上位の数十件に限る</li>
+  <li><span class="tag u">未決定</span>サーバーがタイトルとコメントを外部の AI の API へ送る。公開されている文章だが、何を見ようとしたかは AI の事業者に伝わる。送ってよいかは、まだ決めていない</li>
+  <li><span class="tag c">案</span>AI が AI 所見を生成して返す。項目は「投稿者の狙い」と「視聴者の反応」の 2 種類。出力は決まった選択肢に限り、自由な文章を返させない</li>
+  <li><span class="tag c">案</span>サーバーが AI 所見と生成した日時をコンテンツの表に保存する。同じコンテンツでは AI を呼び直さない</li>
+  <li><span class="tag d">決定</span>サーバーが、コンテンツの AI 所見、有効な宣言、体調、メンタルの変化を選別に渡す。選別は 1 件ずつ、隠すか残すかを決める。決めるのは本人が調整する規則で、AI ではない</li>
+  <li><span class="tag c">案</span>サーバーが、隠すコンテンツの一覧を拡張に返す</li>
+  <li><span class="tag d">決定</span>拡張が一覧から隠し、隠した箇所に印を残す</li>
+</ol>
+<p>補足</p>
+<ul>
+  <li>公式の API が無いサイトでは、本人がページを開いたあとに、拡張がコメント欄を読んでサーバーへ送る。そのコンテンツ自体は隠せないが、次に似たものを隠す材料になる</li>
+  <li>AI の出力を選択肢に限るのは、判定を外から操作されにくくするため。コメントは他人が書いた文章で、AI への指示のように読める文が混ざることがある</li>
+  <li>コメント欄の内容は、他のユーザーの滞在時間の代わりに使う。滞在時間はサイトが公開していないので手に入らない</li>
+</ul>
+</main>
+
+<script src="diagram.js"></script>
+<script>
+sequence('seq-label', ['拡張', 'Rust のサーバー', 'PostgreSQL', 'サイトの API', '外部の AI'], [
+  { from: 0, to: 1, label: '一覧の ID とタイトル', cand: true },
+  { from: 2, to: 1, label: '保存した AI 所見', cand: true },
+  { from: 3, to: 1, label: 'コメント', cand: true },
+  { from: 1, to: 4, label: 'タイトルとコメント', cand: true },
+  { from: 4, to: 1, label: 'AI 所見', cand: true },
+  { from: 1, to: 2, label: 'AI 所見を保存', cand: true },
+  { from: 1, to: 1, label: '選別' },
+  { from: 1, to: 0, label: '隠すもの', cand: true },
+  { from: 0, to: 0, label: '隠して印を残す' },
+]);
+</script>
+</body>
+</html>
