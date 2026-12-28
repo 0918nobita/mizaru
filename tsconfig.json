@@ -12,5 +12,5 @@
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["example.ts", "oxfmt.config.ts", "oxlint.config.ts"]
+  "include": ["src", "oxfmt.config.ts", "oxlint.config.ts"]
 }
