@@ -7,23 +7,47 @@
 <link rel="stylesheet" href="diagram.css">
 </head>
 <body>
-<main>
-<h1>mizaru: 表示の判断と介入画面の流れ</h1>
-<p class="meta">作成: 2026-12-19、更新: 2026-12-20<br>
-開こうとしたページをどう表示するかを規則が決め、介入画面を表示するまでの図<br>
-行動の 4 つの型 (A〜D) と主な言葉の説明は、<a href="architecture.html#types">全体の構成</a> にある。言葉の定義の全文は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧)<br>
-決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録) にある。決定が変わったら、この図も直す</p>
-<nav class="pages">
-<ul>
-  <li><a href="architecture.html">全体の構成</a>: 行動の 4 つの型、主な言葉、部品の関係、部品ごとの決定と案、決まっていないこと</li>
-  <li><a href="flow-recording.html">記録を蓄える流れ</a>: 閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</li>
-  <li><span class="here">表示の判断と介入画面の流れ</span> (このページ): 表示の判断、介入画面、検索への介入、閲覧の目的の宣言、AI 概要、登録</li>
-  <li><a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a>: コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</li>
-  <li><a href="flow-reflection.html">つぶやきと振り返りの流れ</a>: 感情の入力と、週ごとの振り返り</li>
-</ul>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="目次">
+  <p class="toc-title">目次</p>
+  <p class="toc-group">読む前に知っておくこと</p>
+  <ul>
+    <li><a href="#top">このページについて</a></li>
+    <li><a href="#legend">図の読み方</a></li>
+  </ul>
+  <p class="toc-group">流れ</p>
+  <ul>
+    <li><a href="#judge">1. 表示の判断: 開こうとしているページをどう表示するかを決める</a></li>
+    <li><a href="#overlay">2. 介入画面を元のページに重ねる</a></li>
+    <li><a href="#search">3. 検索への介入</a></li>
+    <li><a href="#declare">4. 閲覧の目的の宣言</a></li>
+    <li><a href="#ai-summary">5. AI 概要</a></li>
+    <li><a href="#register">6. 登録</a></li>
+  </ul>
+  <div class="toc-pages">
+  <p class="toc-group">mizaru の図</p>
+  <ul>
+    <li><a href="../index.html">図の一覧</a></li>
+    <li><a href="architecture.html">全体の構成</a></li>
+    <li><a href="flow-recording.html">記録を蓄える流れ</a></li>
+    <li><a href="flow-display.html" aria-current="page">表示の判断と介入画面の流れ</a></li>
+    <li><a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a></li>
+    <li><a href="flow-reflection.html">つぶやきと振り返りの流れ</a></li>
+  </ul>
+  </div>
 </nav>
+<main>
+<h1 id="top">mizaru: 表示の判断と介入画面の流れ</h1>
+<p class="lead">開こうとしたページをどう表示するかを規則が決め、介入画面を表示するまでの図</p>
+<div class="note">
+  <ul>
+    <li>行動の 4 つの型 (A〜D) と主な言葉の説明は、<a href="architecture.html#types">全体の構成</a> にある。言葉の定義の全文は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧)</li>
+    <li>決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録) にある。決定が変わったら、この図も直す</li>
+    <li>作成: 2026-12-19、更新: 2026-12-20</li>
+  </ul>
+</div>
 
-<h2>図の読み方</h2>
+<h2 id="legend">図の読み方</h2>
 <div class="legend">
   <span><svg viewBox="0 0 44 14"><rect class="box" x="1" y="1" width="42" height="12" rx="3"/></svg>実線の枠と ●: 決まったこと</span>
   <span><svg viewBox="0 0 44 14"><rect class="box cand" x="1" y="1" width="42" height="12" rx="3"/></svg>破線の枠と ○: 案。採否は決まっていない</span>
@@ -33,7 +57,7 @@
 
 <p>矢印の番号は、図の下の説明の番号と対応する。Cloudflare を通る矢印には、Cloudflare の列の上に丸印を付けた</p>
 
-<h2>1. 表示の判断: 開こうとしているページをどう表示するかを決める</h2>
+<h2 id="judge">1. 表示の判断: 開こうとしているページをどう表示するかを決める</h2>
 <div class="figure" id="seq-judge"></div>
 <ol class="steps">
   <li><span class="tag d">決定</span>本人が登録したサイトや検索結果のページを開こうとすると、拡張が検知し、判断待ちサスペンド (何も書いていない覆い) で元のページを隠す。未登録のサイトでは表示の判断をしない</li>
@@ -44,6 +68,7 @@
   <li><span class="tag d">決定</span>拡張が結果に応じて表示を切り替える。介入画面は、元のページに重ねて表示する (2)</li>
 </ol>
 <p>表示の判断の結果は次の 5 種類 (2026-12-20 決定)。有効な宣言が 1 つも無いときは、「何となくブラウジングしている」として扱う</p>
+<div class="table-wrap">
 <table>
   <tr><th>結果</th><th>拡張の動作</th><th>使う状況</th></tr>
   <tr><td>表示する</td><td>判断待ちサスペンドを外す</td><td>懸念がない</td></tr>
@@ -52,14 +77,16 @@
   <tr><td>概要だけを表示する</td><td>AI 概要画面を重ねる。元のページの代わりに、煽りのない文体の概要を表示する (5)</td><td>元のページは見せず、内容だけを伝える</td></tr>
   <tr><td>閲覧を止めさせる</td><td>ブロック画面を重ねる。今は開けないことを伝える</td><td>今は開かせない</td></tr>
 </table>
+</div>
 <ul>
   <li>「使う状況」のうち、決まっているのは「本人に確認する」だけ。ほかは案</li>
   <li>「棚上げ」(調べたいことを翌日以降に回す) は 5 種類に入っていない。要るかどうかは決まっていない (<a href="architecture.html">全体の構成</a> の「決まっていないこと」)</li>
   <li><span class="tag c">案</span>C (開いた先で引き込まれる) に当たるページの部品 (煽る見出し、関連記事の欄) は、規則を通さず、拡張が持つ一覧で隠す</li>
 </ul>
 
-<h2>2. 介入画面を元のページに重ねる</h2>
+<h2 id="overlay">2. 介入画面を元のページに重ねる</h2>
 <p>介入画面は、拡張のコンテントスクリプトで元のページに重ねる (2026-12-19 決定)</p>
+<div class="table-wrap">
 <table>
   <tr><th>介入画面</th><th>目的</th><th>表示する時点</th></tr>
   <tr><td>判断待ちサスペンド</td><td>何も書いていない覆いで元のページを隠す</td><td>ページを開いてから、表示の判断の結果が届くまで</td></tr>
@@ -68,6 +95,7 @@
   <tr><td>ブロック画面</td><td>今は開けないことを伝える</td><td>結果が「閲覧を止めさせる」のとき</td></tr>
   <tr><td>宣言引き止め画面</td><td>宣言を思いとどまる機会を設ける</td><td>宣言の受け入れ判定を用意する場合 (4)</td></tr>
 </table>
+</div>
 <p>重ねる形に決めた理由。採らなかった候補 (タブを拡張の中のページやサーバーのページへ切り替える形) との比較は、<a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> の「介入画面の配信」にある</p>
 <ul>
   <li>ほかの方法では、ブラウザバックなどの操作をされたときの扱いが複雑になる</li>
@@ -82,7 +110,7 @@
   <li><span class="tag u">未決定</span>本人が自分で開く画面 (振り返り、計測の結果、体調の入力、登録) をどこが配信するか</li>
 </ul>
 
-<h2>3. 検索への介入</h2>
+<h2 id="search">3. 検索への介入</h2>
 <p>検索する行為そのものを対象にする。検索結果を隠したまま、AI が検索語の AI 所見を生成し、それを受け取った表示の判断が結果を決める (2026-12-20 決定)</p>
 <ul>
   <li><span class="tag d">決定</span>検索語は毎回 AI に渡す。語の一致で見る規則は、言い換えで回避できるため</li>
@@ -127,13 +155,15 @@
   <path class="flow" d="M230,233 H566 V180 H598" marker-end="url(#ah)"/>
 </svg>
 </div>
+<div class="table-wrap">
 <table>
   <tr><th>候補</th><th>仕組み</th><th>検索語が検索サイトへ届くか</th><th>状態</th></tr>
   <tr><td>ア. 検索結果のページに重ねる</td><td>結果の URL でコンテントスクリプトを最初に動かし、結果を隠したまま表示の判断を頼む。検索語は URL から読む</td><td>届く。結果は読み込まれるが、表示されない</td><td><span class="tag d">決定</span>ここから始める</td></tr>
   <tr><td>イ. 通信を送る前に止める</td><td>拡張が結果の URL への通信を止め、拡張の中のページへ切り替える</td><td>届かない</td><td>採らない。この形にする必要はないと判断した</td></tr>
   <tr><td>ウ. 既定の検索エンジンを自分の URL にする</td><td>アドレスバーの検索が自分の用意したページへ行く。そのページで拡張が表示の判断を頼む</td><td>届かない</td><td><span class="tag d">決定</span>最終的にアと組み合わせるつもり</td></tr>
 </table>
-<p class="note">ウを足すまでは、アドレスバーの検索も直接、検索結果のページへ行く。ウを足したあとも、検索サイトを直接開いた検索とサイトの中の検索はアで捕まえる</p>
+</div>
+<p class="caption">ウを足すまでは、アドレスバーの検索も直接、検索結果のページへ行く。ウを足したあとも、検索サイトを直接開いた検索とサイトの中の検索はアで捕まえる</p>
 
 <h3>3-2. アの流れ: 検索結果のページに重ねる</h3>
 <p>Cloudflare と PostgreSQL の列は省いた</p>
@@ -150,7 +180,7 @@
   <li><span class="tag d">決定</span>拡張が結果に応じて表示を切り替える。表示するときは判断待ちサスペンドを外す。ほかの結果では、判断移譲画面・AI 概要画面・ブロック画面のどれかを重ねる</li>
   <li><span class="tag c">案</span>拡張が、通した検索語を短い時間だけ覚えておく。同じ検索語の結果では表示の判断をやり直さない</li>
 </ol>
-<p class="note"><span class="tag c">案</span>同じ検索語の AI 所見は、サーバーが保存して使い回す</p>
+<p class="caption"><span class="tag c">案</span>同じ検索語の AI 所見は、サーバーが保存して使い回す</p>
 
 <h3>3-3. ウを足したあとの、アドレスバーからの流れ</h3>
 <p>サーバーとのやり取り (アの 4〜8) は同じなので、1 つにまとめた</p>
@@ -172,7 +202,7 @@
 </ul>
 </div>
 
-<h2>4. 閲覧の目的の宣言</h2>
+<h2 id="declare">4. 閲覧の目的の宣言</h2>
 <p>腰を据えて特定の話題を調べたいときに、本人が自分から宣言する (2026-12-20 決定)。Cloudflare の列は省いた</p>
 <div class="figure" id="seq-declare"></div>
 <ol class="steps">
@@ -190,7 +220,7 @@
   <li><span class="tag u">未決定</span>目的の文 (「〜のために」) を含めるか、主題に合うかの決め方、止められた直後の宣言の扱い、D を対象から外すか</li>
 </ul>
 
-<h2>5. AI 概要</h2>
+<h2 id="ai-summary">5. AI 概要</h2>
 <p>AI の API はサーバーから呼ぶ (2026-12-19 決定)。拡張から直接は呼ばない。Cloudflare の列は省いた</p>
 <div class="figure" id="seq-ai"></div>
 <ol class="steps">
@@ -200,7 +230,7 @@
   <li><span class="tag c">案</span>サーバーが概要を拡張へ返し、拡張が AI 概要画面に表示する</li>
 </ol>
 
-<h2>6. 登録</h2>
+<h2 id="register">6. 登録</h2>
 <div class="figure" id="seq-register"></div>
 <ol class="steps">
   <li><span class="tag d">決定</span>開いているサイトを、拡張のメニューから表示の判断の対象に登録する。A〜D のどれかを選ぶ。登録の単位と解除の扱いは <span class="tag u">未決定</span></li>
@@ -208,8 +238,10 @@
   <li><span class="tag c">案</span>登録した時点で、今開いているページにも表示の判断を行う (1 の流れ)</li>
 </ol>
 </main>
+</div>
 
 <script src="diagram.js"></script>
+<script src="toc.js"></script>
 <script>
 var MAIN = ['拡張', 'Cloudflare', 'Rust のサーバー', 'PostgreSQL'];
 

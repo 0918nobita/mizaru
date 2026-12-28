@@ -7,24 +7,52 @@
 <link rel="stylesheet" href="diagram.css">
 </head>
 <body>
-<main>
-<h1>mizaru: 全体の構成</h1>
-<p class="meta">作成: 2026-12-19、更新: 2026-12-20<br>
-mizaru (仮の名前) は、ネットを見ているうちに引き寄せられるコンテンツを減らすために、Firefox の拡張とサーバーで閲覧の環境を作り替える仕組み<br>
-このページは、決めたことと候補に挙がっていることを図にしたもの。決定が変わったら図も直す<br>
-決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録)、言葉の定義は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧) にある<br>
-図は最終の構成。仕組みが有用だと分かるまで、VPS・Tunnel・Access の整備は後回しにする</p>
-<nav class="pages">
-<ul>
-  <li><span class="here">全体の構成</span> (このページ): 行動の 4 つの型、主な言葉、部品の関係、部品ごとの決定と案、決まっていないこと</li>
-  <li><a href="flow-recording.html">記録を蓄える流れ</a>: 閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</li>
-  <li><a href="flow-display.html">表示の判断と介入画面の流れ</a>: 表示の判断、介入画面、検索への介入、閲覧の目的の宣言、AI 概要、登録</li>
-  <li><a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a>: コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</li>
-  <li><a href="flow-reflection.html">つぶやきと振り返りの流れ</a>: 感情の入力と、週ごとの振り返り</li>
-</ul>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="目次">
+  <p class="toc-title">目次</p>
+  <p class="toc-group">読む前に知っておくこと</p>
+  <ul>
+    <li><a href="#top">このページについて</a></li>
+    <li><a href="#legend">図の読み方</a></li>
+    <li><a href="#types">対象にする行動の 4 つの型 (A〜D の分類)</a></li>
+    <li><a href="#terms">主な言葉</a></li>
+    <li><a href="#ideas">鍵になる考え方</a></li>
+  </ul>
+  <p class="toc-group">構成</p>
+  <ul>
+    <li><a href="#parts">1. 部品の関係</a></li>
+    <li><a href="#flows">2. データの流れ</a></li>
+    <li><a href="#decisions">3. 部品ごとの決定と案</a></li>
+  </ul>
+  <p class="toc-group">これから決めること</p>
+  <ul>
+    <li><a href="#open">4. 決まっていないこと</a></li>
+  </ul>
+  <div class="toc-pages">
+  <p class="toc-group">mizaru の図</p>
+  <ul>
+    <li><a href="../index.html">図の一覧</a></li>
+    <li><a href="architecture.html" aria-current="page">全体の構成</a></li>
+    <li><a href="flow-recording.html">記録を蓄える流れ</a></li>
+    <li><a href="flow-display.html">表示の判断と介入画面の流れ</a></li>
+    <li><a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a></li>
+    <li><a href="flow-reflection.html">つぶやきと振り返りの流れ</a></li>
+  </ul>
+  </div>
 </nav>
+<main>
+<h1 id="top">mizaru: 全体の構成</h1>
+<p class="lead">mizaru (仮の名前) は、ネットを見ているうちに引き寄せられるコンテンツを減らすために、Firefox の拡張とサーバーで閲覧の環境を作り替える仕組み</p>
+<div class="note">
+  <ul>
+    <li>このページは、決めたことと候補に挙がっていることを図にしたもの。決定が変わったら図も直す</li>
+    <li>決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録)、言葉の定義は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧) にある</li>
+    <li>図は最終の構成。仕組みが有用だと分かるまで、VPS・Tunnel・Access の整備は後回しにする</li>
+    <li>作成: 2026-12-19、更新: 2026-12-20</li>
+  </ul>
+</div>
 
-<h2>図の読み方</h2>
+<h2 id="legend">図の読み方</h2>
 <div class="legend">
   <span><svg viewBox="0 0 44 14"><rect class="box" x="1" y="1" width="42" height="12" rx="3"/></svg>実線の枠と ●: 決まったこと</span>
   <span><svg viewBox="0 0 44 14"><rect class="box cand" x="1" y="1" width="42" height="12" rx="3"/></svg>破線の枠と ○: 案。採否は決まっていない</span>
@@ -34,6 +62,7 @@ mizaru (仮の名前) は、ネットを見ているうちに引き寄せられ�
 
 <h2 id="types">対象にする行動の 4 つの型 (A〜D の分類)</h2>
 <p>mizaru が対象にするものは、サイトの名前ではなく行動の型で 4 つに分けている。図や説明の A〜D はこの型を指す。本人がサイトなどを登録するときに、どの型かを選ぶ</p>
+<div class="table-wrap">
 <table>
   <tr><th>型</th><th>例</th><th>何が起きているか</th><th>対策の方向</th></tr>
   <tr><td>A. 流れてくるものを開く</td><td>YouTube のホーム・関連動画、ニュースの一覧</td><td>自分で選んでいない記事や動画が並び、目を引くものを開く</td><td>並ぶものを選んで隠す</td></tr>
@@ -41,9 +70,11 @@ mizaru (仮の名前) は、ネットを見ているうちに引き寄せられ�
   <tr><td>C. 開いた先で引き込まれる</td><td>検索結果に並ぶ煽る見出し、記事の下の関連記事</td><td>目的の情報の周りに、次を開かせる仕掛けがある</td><td>関連記事の欄などページの部品を隠す</td></tr>
   <tr><td>D. 習慣として開く</td><td>ポルノ関連のサイト</td><td>何かを見かけて開くのではなく、決まった状況で自分から開く</td><td>開く状況 (時間帯・体調) に合わせて制限する</td></tr>
 </table>
+</div>
 
 <h2 id="terms">主な言葉</h2>
 <p>5 つのページに繰り返し出てくる言葉。定義の全文と具体例は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> にある</p>
+<div class="table-wrap">
 <table>
   <tr><th>言葉</th><th>意味</th></tr>
   <tr><td>計測</td><td>拡張が、何をどのくらいの時間開いていたかを記録すること</td></tr>
@@ -55,8 +86,9 @@ mizaru (仮の名前) は、ネットを見ているうちに引き寄せられ�
   <tr><td>介入画面</td><td>表示の判断の結果を受けて、拡張が元のページに重ねる画面</td></tr>
   <tr><td>宣言</td><td>これから調べる主題と時間の長さを、本人が自分から伝えること。その時間の間は、主題に合うコンテンツの制限を緩める</td></tr>
 </table>
+</div>
 
-<h2>鍵になる考え方</h2>
+<h2 id="ideas">鍵になる考え方</h2>
 <ul>
   <li>一般的な SNS や動画サイトは、レコメンド機能で「長い時間滞在される傾向の認められたコンテンツ」を提示してくる。その多くは怒りを喚起する内容だ</li>
   <li>それを見ないこと、類似のコンテンツに誘導されないことが、メンタルヘルスに一番効果がある</li>
@@ -69,7 +101,7 @@ mizaru (仮の名前) は、ネットを見ているうちに引き寄せられ�
   <li>本人のつぶやきの入力と、週ごとの振り返り。流れは <a href="flow-reflection.html">つぶやきと振り返りの流れ</a> にある</li>
 </ul>
 
-<h2>1. 部品の関係</h2>
+<h2 id="parts">1. 部品の関係</h2>
 <p>部品は 5 か所に分かれる。端末の Firefox で動く拡張、入口の Cloudflare、VPS の中のサーバーとデータベース、外部の AI の API、コメントを取得するサイトの API。<br>
 拡張は VPS に直接つながず、必ず Cloudflare を通る。VPS は外から接続できるポートを 1 つも開けない</p>
 
@@ -177,11 +209,12 @@ mizaru (仮の名前) は、ネットを見ているうちに引き寄せられ�
   <text class="small" x="394" y="84" text-anchor="middle">OpenAPI のファイルから拡張の型を生成 (ビルドのとき)</text>
 </svg>
 </div>
-<p class="note">点線の矢印は通信ではなく、ビルドのときのファイルの受け渡し。<br>
+<p class="caption">点線の矢印は通信ではなく、ビルドのときのファイルの受け渡し。<br>
 Tunnel は、VPS で動かす常駐のプログラム (cloudflared) が Cloudflare へ接続しに行く仕組み。そのため VPS の側でポートを開けずに済む</p>
 
-<h2>2. データの流れ</h2>
+<h2 id="flows">2. データの流れ</h2>
 <p>流れの図は、目的ごとに 4 つのページに分けた</p>
+<div class="table-wrap">
 <table>
   <tr><th>ページ</th><th>扱う流れ</th></tr>
   <tr><td><a href="flow-recording.html">記録を蓄える流れ</a></td><td>閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</td></tr>
@@ -189,8 +222,10 @@ Tunnel は、VPS で動かす常駐のプログラム (cloudflared) が Cloudfla
   <tr><td><a href="flow-ai-findings.html">AI 所見の生成と選別の流れ</a></td><td>コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</td></tr>
   <tr><td><a href="flow-reflection.html">つぶやきと振り返りの流れ</a></td><td>感情の入力と、週ごとの振り返りで判定の基準に反映する</td></tr>
 </table>
+</div>
 
-<h2>3. 部品ごとの決定と案</h2>
+<h2 id="decisions">3. 部品ごとの決定と案</h2>
+<div class="table-wrap">
 <table>
   <tr><th>部品</th><th>決定</th><th>案</th></tr>
   <tr>
@@ -269,18 +304,21 @@ Tunnel は、VPS で動かす常駐のプログラム (cloudflared) が Cloudfla
     </ul></td>
   </tr>
 </table>
+</div>
 
 <h3>自由度を保つための 3 つの境界 (決定)</h3>
+<div class="table-wrap">
 <table>
   <tr><th>境界</th><th>図での位置</th><th>後から替えられるもの</th></tr>
   <tr><td>API の形を OpenAPI のファイルで固定する</td><td>拡張とサーバーの間</td><td>サーバーの言語と実行環境</td></tr>
   <tr><td>記録は追記だけの表に保存し、集計は派生にする</td><td>サーバーと PostgreSQL の間</td><td>集計の作り方、分類の基準</td></tr>
   <tr><td>規則は純粋関数にする</td><td>サーバーの中</td><td>規則の中身。関数だけを取り出してテストできる</td></tr>
 </table>
+</div>
 
-<h2>4. 決まっていないこと</h2>
+<h2 id="open">4. 決まっていないこと</h2>
 <h3>技術構成に関わる未決定のこと</h3>
-<p class="note">決める時期ごとに並べた一覧は、<a href="https://github.com/0918nobita/mizaru/blob/main/docs/roadmap.md">roadmap.md</a> の「未決定のこと」にある</p>
+<p class="caption">決める時期ごとに並べた一覧は、<a href="https://github.com/0918nobita/mizaru/blob/main/docs/roadmap.md">roadmap.md</a> の「未決定のこと」にある</p>
 <ul>
   <li>拡張から API を呼ぶときに Cloudflare Access をどう通すか</li>
   <li>宣言の受け入れ判定を用意するか。用意する場合に重ねる宣言引き止め画面の形 (AI と相談するか、数字を見せて本人に委ねるか)</li>
@@ -302,7 +340,7 @@ Tunnel は、VPS で動かす常駐のプログラム (cloudflared) が Cloudfla
 </ul>
 
 <h3>図にして気づいた点</h3>
-<p class="note">どれも決まっていない。1 つ目は候補を比べた。ほかの 3 つは、まだ検討していない</p>
+<p class="caption">どれも決まっていない。1 つ目は候補を比べた。ほかの 3 つは、まだ検討していない</p>
 <div class="warn">
 <ul>
   <li>本人が自分で開く画面 (振り返り、計測の結果、体調の入力、登録) をどこが配信するか。候補の比較は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> の「介入画面の配信」にある</li>
@@ -311,9 +349,11 @@ Tunnel は、VPS で動かす常駐のプログラム (cloudflared) が Cloudfla
   <li>VPS のバックアップ。記録を置く場所が 1 か所なので、PostgreSQL のバックアップの取り方を決める必要がある。VPS の整備を始めるときに決める</li>
 </ul>
 </div>
-<p class="note">YouTube の API の利用の条件 (1 日の上限、鍵の取り方) は、2026-12-20 に Google の資料で調べた。結果は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> の「調べたこと」にある。鍵を取って試してはいない</p>
+<p class="caption">YouTube の API の利用の条件 (1 日の上限、鍵の取り方) は、2026-12-20 に Google の資料で調べた。結果は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> の「調べたこと」にある。鍵を取って試してはいない</p>
 </main>
+</div>
 
 <script src="diagram.js"></script>
+<script src="toc.js"></script>
 </body>
 </html>

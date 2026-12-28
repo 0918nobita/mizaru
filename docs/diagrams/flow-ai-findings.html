@@ -7,23 +7,42 @@
 <link rel="stylesheet" href="diagram.css">
 </head>
 <body>
-<main>
-<h1>mizaru: AI 所見の生成と選別の流れ</h1>
-<p class="meta">作成: 2026-12-19、更新: 2026-12-20<br>
-コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠すまでの図<br>
-行動の 4 つの型 (A〜D) と主な言葉の説明は、<a href="architecture.html#types">全体の構成</a> にある。言葉の定義の全文は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧)<br>
-決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録) にある。決定が変わったら、この図も直す</p>
-<nav class="pages">
-<ul>
-  <li><a href="architecture.html">全体の構成</a>: 行動の 4 つの型、主な言葉、部品の関係、部品ごとの決定と案、決まっていないこと</li>
-  <li><a href="flow-recording.html">記録を蓄える流れ</a>: 閲覧の計測、体調・メンタルの入力、外部の履歴の取り込み</li>
-  <li><a href="flow-display.html">表示の判断と介入画面の流れ</a>: 表示の判断、介入画面、検索への介入、閲覧の目的の宣言、AI 概要、登録</li>
-  <li><span class="here">AI 所見の生成と選別の流れ</span> (このページ): コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠す</li>
-  <li><a href="flow-reflection.html">つぶやきと振り返りの流れ</a>: 感情の入力と、週ごとの振り返り</li>
-</ul>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="目次">
+  <p class="toc-title">目次</p>
+  <p class="toc-group">読む前に知っておくこと</p>
+  <ul>
+    <li><a href="#top">このページについて</a></li>
+    <li><a href="#legend">図の読み方</a></li>
+  </ul>
+  <p class="toc-group">流れ</p>
+  <ul>
+    <li><a href="#findings">1. コンテンツの AI 所見を生成し、選別して一覧から隠す</a></li>
+  </ul>
+  <div class="toc-pages">
+  <p class="toc-group">mizaru の図</p>
+  <ul>
+    <li><a href="../index.html">図の一覧</a></li>
+    <li><a href="architecture.html">全体の構成</a></li>
+    <li><a href="flow-recording.html">記録を蓄える流れ</a></li>
+    <li><a href="flow-display.html">表示の判断と介入画面の流れ</a></li>
+    <li><a href="flow-ai-findings.html" aria-current="page">AI 所見の生成と選別の流れ</a></li>
+    <li><a href="flow-reflection.html">つぶやきと振り返りの流れ</a></li>
+  </ul>
+  </div>
 </nav>
+<main>
+<h1 id="top">mizaru: AI 所見の生成と選別の流れ</h1>
+<p class="lead">コメント欄を AI が読んで AI 所見を生成し、選別して一覧から隠すまでの図</p>
+<div class="note">
+  <ul>
+    <li>行動の 4 つの型 (A〜D) と主な言葉の説明は、<a href="architecture.html#types">全体の構成</a> にある。言葉の定義の全文は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/glossary.md">glossary.md</a> (用語の一覧)</li>
+    <li>決定の理由と、採らなかった案は <a href="https://github.com/0918nobita/mizaru/blob/main/docs/design.md">design.md</a> (設計の記録) にある。決定が変わったら、この図も直す</li>
+    <li>作成: 2026-12-19、更新: 2026-12-20</li>
+  </ul>
+</div>
 
-<h2>図の読み方</h2>
+<h2 id="legend">図の読み方</h2>
 <div class="legend">
   <span><svg viewBox="0 0 44 14"><rect class="box" x="1" y="1" width="42" height="12" rx="3"/></svg>実線の枠と ●: 決まったこと</span>
   <span><svg viewBox="0 0 44 14"><rect class="box cand" x="1" y="1" width="42" height="12" rx="3"/></svg>破線の枠と ○: 案。採否は決まっていない</span>
@@ -31,8 +50,9 @@
   <span><svg viewBox="0 0 44 14"><line class="flow cand" x1="2" y1="7" x2="42" y2="7"/></svg>破線の矢印: 案の経路</span>
 </div>
 
-<h2>1. コンテンツの AI 所見を生成し、選別して一覧から隠す</h2>
 <p>矢印の番号は、図の下の説明の番号と対応する</p>
+
+<h2 id="findings">1. コンテンツの AI 所見を生成し、選別して一覧から隠す</h2>
 <p>表示の判断の結果が「一部を隠して表示する」だったページで行う。一覧があとから読み込まれて増えるときは、増えた分に対して繰り返す。Cloudflare の列は省いた</p>
 <p>コメント欄を AI が読むことと、一覧の中のコンテンツを 1 件ずつ選別することは決まっている。コメントの取得の方法と AI 所見の項目は案</p>
 <div class="figure" id="seq-label"></div>
@@ -54,8 +74,10 @@
   <li>コメント欄の内容は、他のユーザーの滞在時間の代わりに使う。滞在時間はサイトが公開していないので手に入らない</li>
 </ul>
 </main>
+</div>
 
 <script src="diagram.js"></script>
+<script src="toc.js"></script>
 <script>
 sequence('seq-label', ['拡張', 'Rust のサーバー', 'PostgreSQL', 'サイトの API', '外部の AI'], [
   { from: 0, to: 1, label: '一覧の ID とタイトル', cand: true },
