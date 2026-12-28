@@ -4,9 +4,13 @@
   "type": "module",
   "scripts": {
     "prepare": "playwright install",
-    "typecheck": "tsrs --fast"
+    "typecheck": "tsrs --fast",
+    "lint": "oxlint",
+    "format": "oxfmt"
   },
   "devDependencies": {
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
     "playwright": "1.66.1",
     "tsrs": "7.1.0"
   }

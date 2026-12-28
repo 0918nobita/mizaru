@@ -10,9 +10,7 @@
     "verbatimModuleSyntax": true,
     "noUncheckedSideEffectImports": true,
     "exactOptionalPropertyTypes": true,
-    "noUncheckedIndexedAccess": true,
+    "noUncheckedIndexedAccess": true
   },
-  "include": [
-    "example.ts",
-  ],
+  "include": ["example.ts", "oxfmt.config.ts", "oxlint.config.ts"]
 }
