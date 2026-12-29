@@ -1,11 +1,5 @@
 // 流れの図 (列と手順) を描く。各ページの末尾で読み込む
 (function () {
-  const NS = 'http://www.w3.org/2000/svg';
-  const WIDTH = 880;
-  const MARGIN = 110;
-  const TOP = 78;
-  const GAP = 50;
-
   /**
    * 手順。from と to が同じなら、その列の中の処理として枠で表す
    * @typedef {object} Step
@@ -31,6 +25,9 @@
    * @returns {SVGElement} 作った要素
    */
   function el(name, attrs, text) {
+    /** SVG の名前空間 */
+    const NS = 'http://www.w3.org/2000/svg';
+
     const node = document.createElementNS(NS, name);
     for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
     if (text !== undefined) node.textContent = text;
@@ -45,8 +42,17 @@
    * @returns {SVGElement[]} 作った要素
    */
   function laneNodes(lanes, { laneX, boxWidth }, height) {
+    /** 縦線の下端から図の下端までの間隔 */
+    const LIFE_LINE_BOTTOM_SPACE = 8;
+
     return lanes.flatMap((name, index) => [
-      el('line', { class: 'life', x1: laneX[index], x2: laneX[index], y1: 42, y2: height - 8 }),
+      el('line', {
+        class: 'life',
+        x1: laneX[index],
+        x2: laneX[index],
+        y1: 42,
+        y2: height - LIFE_LINE_BOTTOM_SPACE,
+      }),
       el('rect', {
         class: 'lane',
         x: laneX[index] - boxWidth / 2,
@@ -59,6 +65,9 @@
     ]);
   }
 
+  /** 文字を縦の中央に置くために、ベースラインを中心から下げる量 */
+  const TEXT_BASELINE_OFFSET = 4;
+
   /**
    * 1 つの列の中の処理を表す枠を作る
    * @param {Readonly<Step>} step 手順
@@ -67,18 +76,54 @@
    * @returns {SVGElement[]} 作った要素
    */
   function selfStepNodes(step, y, { laneX, boxWidth }) {
+    /** 枠の高さ */
+    const SELF_BOX_HEIGHT = 30;
+    /** 枠の左側に置く番号の分だけ、説明を右へ寄せる量 */
+    const SELF_LABEL_SHIFT = 8;
+
     const x = laneX[step.from];
     const suffix = step.cand === true ? ' cand' : '';
     return [
       el('rect', {
-        class: 'self' + suffix,
+        class: `self${suffix}`,
         x: x - boxWidth / 2,
-        y: y - 15,
+        y: y - SELF_BOX_HEIGHT / 2,
         width: boxWidth,
-        height: 30,
+        height: SELF_BOX_HEIGHT,
         rx: 6,
       }),
-      el('text', { x: x + 8, y: y + 4, 'text-anchor': 'middle' }, step.label),
+      el(
+        'text',
+        { x: x + SELF_LABEL_SHIFT, y: y + TEXT_BASELINE_OFFSET, 'text-anchor': 'middle' },
+        step.label,
+      ),
+    ];
+  }
+
+  /**
+   * 矢印の説明を作る。途中の列を越える矢印では、縦線と重ならないよう背景を敷く
+   * @param {Readonly<Step>} step 手順
+   * @param {number} x 説明の中心の x 座標
+   * @param {number} y 手順の y 座標
+   * @returns {SVGElement[]} 作った要素
+   */
+  function arrowLabelNodes(step, x, y) {
+    /** 矢印から説明のベースラインまでの高さ */
+    const LABEL_BASELINE_RISE = 8;
+    /** 背景の幅を見積もるための、1 文字あたりの幅 */
+    const LABEL_CHAR_WIDTH = 12.5;
+    /** 背景の左右の余白の合計 */
+    const LABEL_BG_PADDING = 10;
+    /** 矢印から背景の上端までの高さ */
+    const LABEL_BG_RISE = 21;
+
+    const text = el('text', { x, y: y - LABEL_BASELINE_RISE, 'text-anchor': 'middle' }, step.label);
+    const crossesLane = step.via === undefined && Math.abs(step.to - step.from) > 1;
+    if (!crossesLane) return [text];
+    const width = step.label.length * LABEL_CHAR_WIDTH + LABEL_BG_PADDING;
+    return [
+      el('rect', { class: 'label-bg', x: x - width / 2, y: y - LABEL_BG_RISE, width, height: 17 }),
+      text,
     ];
   }
 
@@ -90,6 +135,13 @@
    * @returns {SVGElement[]} 作った要素
    */
   function arrowStepNodes(step, y, { laneX }) {
+    /** 始点の列にある番号の丸を避けるために、矢印の始点を縦線から離す量 */
+    const ARROW_START_GAP = 12;
+    /** 矢印の終点を、終点の列の縦線から離す量 */
+    const ARROW_END_GAP = 2;
+    /** 説明を矢印の向きへ寄せる量 */
+    const LABEL_SHIFT = 6;
+
     const isCandidate = step.cand === true;
     const suffix = isCandidate ? ' cand' : '';
     const x1 = laneX[step.from];
@@ -97,36 +149,28 @@
     const direction = x2 > x1 ? 1 : -1;
     const nodes = [
       el('line', {
-        class: 'flow' + suffix,
-        x1: x1 + direction * 12,
-        x2: x2 - direction * 2,
+        class: `flow${suffix}`,
+        x1: x1 + direction * ARROW_START_GAP,
+        x2: x2 - direction * ARROW_END_GAP,
         y1: y,
         y2: y,
         'marker-end': isCandidate ? 'url(#ah-c)' : 'url(#ah)',
       }),
     ];
     if (step.via !== undefined) {
-      nodes.push(el('circle', { class: 'self' + suffix, cx: laneX[step.via], cy: y, r: 5 }));
+      nodes.push(el('circle', { class: `self${suffix}`, cx: laneX[step.via], cy: y, r: 5 }));
     }
     // 説明は矢印の中央に置く。経由する列があるときは、始点と経由する列の中央に置く
     const labelEndX = step.via === undefined ? x2 : laneX[step.via];
-    const labelX = (x1 + labelEndX) / 2 + direction * 6;
-    const crossesLane = step.via === undefined && Math.abs(step.to - step.from) > 1;
-    if (crossesLane) {
-      const labelWidth = step.label.length * 12.5 + 10;
-      nodes.push(
-        el('rect', {
-          class: 'label-bg',
-          x: labelX - labelWidth / 2,
-          y: y - 21,
-          width: labelWidth,
-          height: 17,
-        }),
-      );
-    }
-    nodes.push(el('text', { x: labelX, y: y - 8, 'text-anchor': 'middle' }, step.label));
+    const labelX = (x1 + labelEndX) / 2 + direction * LABEL_SHIFT;
+    nodes.push(...arrowLabelNodes(step, labelX, y));
     return nodes;
   }
+
+  /** 1 つ目の手順の y 座標 */
+  const TOP = 78;
+  /** 手順と手順の間隔 */
+  const GAP = 50;
 
   /**
    * 手順を 1 つ分作る。枠または矢印に、手順の番号を添える
@@ -136,17 +180,20 @@
    * @returns {SVGElement[]} 作った要素
    */
   function stepNodes(step, index, layout) {
+    /** 列の中の処理を表す枠の左端から、番号の丸の中心までの距離 */
+    const NUMBER_INSET = 14;
+
     const y = TOP + GAP * index;
     const suffix = step.cand === true ? ' cand' : '';
     const x1 = layout.laneX[step.from];
     const isSelf = step.from === step.to;
-    const numberX = isSelf ? x1 - layout.boxWidth / 2 + 14 : x1;
+    const numberX = isSelf ? x1 - layout.boxWidth / 2 + NUMBER_INSET : x1;
     return [
       ...(isSelf ? selfStepNodes(step, y, layout) : arrowStepNodes(step, y, layout)),
-      el('circle', { class: 'num-bg' + suffix, cx: numberX, cy: y, r: 10 }),
+      el('circle', { class: `num-bg${suffix}`, cx: numberX, cy: y, r: 10 }),
       el(
         'text',
-        { class: 'num', x: numberX, y: y + 4, 'text-anchor': 'middle' },
+        { class: 'num', x: numberX, y: y + TEXT_BASELINE_OFFSET, 'text-anchor': 'middle' },
         String(index + 1),
       ),
     ];
@@ -159,22 +206,33 @@
    * @param {ReadonlyArray<Readonly<Step>>} steps 手順
    */
   function sequence(containerId, lanes, steps) {
-    const height = TOP + GAP * (steps.length - 1) + 40;
+    /** 図の幅 */
+    const WIDTH = 880;
+    /** 図の左右の端から、両端の列の中心までの距離 */
+    const MARGIN = 110;
+    /** 最後の手順から図の下端までの間隔 */
+    const BOTTOM_SPACE = 40;
+    /** 列の見出しの枠の幅の上限 */
+    const LANE_BOX_MAX_WIDTH = 168;
+    /** 列の見出しの枠と、隣の列の枠との間隔 */
+    const LANE_BOX_GAP = 14;
+
+    const height = TOP + GAP * (steps.length - 1) + BOTTOM_SPACE;
     const spacing = (WIDTH - MARGIN * 2) / (lanes.length - 1);
     const layout = {
       laneX: lanes.map((_, index) => MARGIN + index * spacing),
-      boxWidth: Math.min(168, spacing - 14),
+      boxWidth: Math.min(LANE_BOX_MAX_WIDTH, spacing - LANE_BOX_GAP),
     };
     const svg = el('svg', {
-      viewBox: '0 0 ' + WIDTH + ' ' + height,
+      viewBox: `0 0 ${WIDTH} ${height}`,
       role: 'img',
-      'aria-label': lanes.join('、') + 'の間の流れ',
+      'aria-label': `${lanes.join('、')}の間の流れ`,
     });
     svg.append(
       ...laneNodes(lanes, layout, height),
       ...steps.flatMap((step, index) => stepNodes(step, index, layout)),
     );
-    document.getElementById(containerId).appendChild(svg);
+    document.getElementById(containerId).append(svg);
   }
 
   /** 矢印の先端。どの図からも url(#ah) などで参照する */
@@ -200,13 +258,13 @@
         markerHeight: 8,
         orient: 'auto-start-reverse',
       });
-      marker.appendChild(el('path', { class: className, d: 'M0,0 L10,5 L0,10 z' }));
-      defs.appendChild(marker);
+      marker.append(el('path', { class: className, d: 'M0,0 L10,5 L0,10 z' }));
+      defs.append(marker);
     }
-    holder.appendChild(defs);
+    holder.append(defs);
     document.body.insertBefore(holder, document.body.firstChild);
   }
 
   addMarkers();
-  window.sequence = sequence;
+  globalThis.sequence = sequence;
 })();

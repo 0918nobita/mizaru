@@ -1,6 +1,6 @@
 // 目次 (nav.toc) に小見出しを足し、読んでいる位置の項目に印を付ける。各ページの末尾で読み込む
 (function () {
-  const toc = document.getElementById('toc');
+  const toc = document.querySelector('#toc');
   const sectionLinks = toc.querySelectorAll('a[href^="#"]');
 
   /**
@@ -59,13 +59,16 @@
   const tocNow = bar.querySelector('.toc-now');
 
   function markCurrent() {
-    // 画面の上端から少し下の線を越えた見出しのうち、最後のものを今の位置とする
+    /** 見出しの上端がこの高さ (画面の上端からの px) より上に来たら、その見出しまで読み進めたとみなす */
+    const CURRENT_HEADING_LINE = 120;
+
+    // 読み進めた見出しのうち、最後のものを今の位置とする
     /** @type {HTMLElement | null} */
     let current = null;
     for (const heading of tocLinks.keys()) {
-      if (heading.getBoundingClientRect().top <= 120) current = heading;
+      if (heading.getBoundingClientRect().top <= CURRENT_HEADING_LINE) current = heading;
     }
-    current ??= document.getElementById('top');
+    current ??= document.querySelector('#top');
     for (const [heading, link] of tocLinks) {
       if (heading === current) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
