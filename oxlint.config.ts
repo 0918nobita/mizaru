@@ -5,7 +5,6 @@ export default defineConfig({
     typeAware: true,
     typeCheck: true,
   },
-  ignorePatterns: ['docs/**'],
   // https://oxc.rs/docs/guide/usage/linter/plugins
   plugins: ['eslint', 'typescript', 'oxc', 'import', 'jsdoc', 'node', 'promise', 'vitest'],
   // https://oxc.rs/docs/guide/usage/linter/config.html#enable-groups-of-rules-with-categories
