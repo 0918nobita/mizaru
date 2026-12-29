@@ -6,7 +6,7 @@
   "scripts": {
     "prepare": "playwright install",
     "typecheck": "tsrs --fast && tsrs --project ./docs/tsconfig.json",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "format": "oxfmt --check",
     "format:write": "oxfmt"
   },

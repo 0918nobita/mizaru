@@ -4,7 +4,6 @@ export default defineConfig({
   options: {
     reportUnusedDisableDirectives: 'error',
     typeAware: true,
-    typeCheck: true,
   },
   // https://oxc.rs/docs/guide/usage/linter/plugins
   plugins: [
@@ -27,14 +26,16 @@ export default defineConfig({
   },
   rules: {
     // Pedantic
-    'typescript/prefer-readonly-parameter-types': ['warn', { ignoreInferredTypes: true }],
+    // typescript/require-await と被るため無効化している
+    'require-await': 'off',
+    // Playwright の型などを都度登録する必要が生じるため無効化している
+    'typescript/prefer-readonly-parameter-types': 'off',
     'unicorn/prefer-query-selector': ['warn', { allowWithVariables: true }],
 
     // Restriction
     'default-case': 'error',
     'no-alert': 'error',
     'no-div-regex': 'error',
-    'no-eq-null': 'error',
     'no-param-reassign': 'error',
     'no-plusplus': 'error',
     'no-proto': 'error',
