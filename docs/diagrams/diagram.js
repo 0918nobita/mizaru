@@ -207,6 +207,8 @@
     /** 列の見出しの枠と、隣の列の枠との間隔 */
     const LANE_BOX_GAP = 14;
 
+    // 列の間隔は「列の数 - 1」で割って求めるため、列が 1 つ以下だと計算できない
+    if (lanes.length < 2) throw new Error(`列は 2 つ以上必要です: #${containerId}`);
     const height = TOP + GAP * (steps.length - 1) + BOTTOM_SPACE;
     const spacing = (WIDTH - MARGIN * 2) / (lanes.length - 1);
     const layout = {
