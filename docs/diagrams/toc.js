@@ -21,7 +21,6 @@
    * @type {HTMLElement[]}
    */
   const sectionItems = [];
-  let subCount = 0;
   for (const link of sectionLinks) {
     const href = link.getAttribute('href');
     if (href === null) {
@@ -47,8 +46,7 @@
     ) {
       if (node.tagName !== 'H3') continue;
       if (node.id === '') {
-        subCount += 1;
-        node.id = `sub-${subCount}`;
+        throw new Error(`小見出しに id がありません: ${node.textContent}`);
       }
       const subLink = document.createElement('a');
       subLink.href = `#${node.id}`;
@@ -140,10 +138,5 @@
   document.addEventListener('scroll', markCurrent, { passive: true });
   window.addEventListener('resize', markCurrent);
 
-  // 小見出しの id はここで付けているため、URL が小見出しを指しているときは付けたあとに移動する
-  if (location.hash.startsWith('#sub-')) {
-    const target = document.getElementById(location.hash.slice(1));
-    if (target !== null) target.scrollIntoView();
-  }
   markCurrent();
 })();
