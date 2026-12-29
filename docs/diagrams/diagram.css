@@ -561,6 +561,20 @@ ol.steps li {
   td {
     min-width: 7em;
   }
+  /* 文の長いセルが並ぶ表は列を広げ、.table-wrap の中で横にスクロールして読む */
+  table.cols-wide td {
+    min-width: 15em;
+  }
+  /* セルに箇条書きが入る表 */
+  table.cols-list td {
+    min-width: 21em;
+  }
+  /* 先頭の列は名前だけなので折り返さない */
+  table.cols-wide td:first-child,
+  table.cols-list td:first-child {
+    min-width: 0;
+    white-space: nowrap;
+  }
   .figure {
     padding: 12px;
   }
