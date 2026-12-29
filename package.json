@@ -1,12 +1,14 @@
 {
   "name": "mizaru",
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "prepare": "playwright install",
     "typecheck": "tsrs --fast",
     "lint": "oxlint",
-    "format": "oxfmt"
+    "format": "oxfmt --check",
+    "format:write": "oxfmt"
   },
   "devDependencies": {
     "oxfmt": "0.84.0",
