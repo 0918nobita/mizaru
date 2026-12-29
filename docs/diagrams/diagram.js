@@ -232,7 +232,9 @@
       ...laneNodes(lanes, layout, height),
       ...steps.flatMap((step, index) => stepNodes(step, index, layout)),
     );
-    document.getElementById(containerId).append(svg);
+    const container = document.getElementById(containerId);
+    if (container === null) throw new Error(`図を入れる要素がありません: #${containerId}`);
+    container.append(svg);
   }
 
   /** 矢印の先端。どの図からも url(#ah) などで参照する */
@@ -266,5 +268,5 @@
   }
 
   addMarkers();
-  globalThis.sequence = sequence;
+  Object.assign(globalThis, { sequence });
 })();

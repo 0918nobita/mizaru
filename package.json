@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "prepare": "playwright install",
-    "typecheck": "tsrs --fast",
+    "typecheck": "tsrs --fast && tsrs --project ./docs/tsconfig.json",
     "lint": "oxlint",
     "format": "oxfmt --check",
     "format:write": "oxfmt"
