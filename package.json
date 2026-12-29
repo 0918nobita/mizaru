@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "playwright install",
+    "prepare": "playwright install chromium",
     "typecheck": "tsrs --fast && tsrs --project ./docs/tsconfig.json",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt --check",
