@@ -1,16 +1,6 @@
 // 流れの図 (列と手順) を描く。各ページの末尾で読み込む
 (function () {
   /**
-   * 手順。from と to が同じなら、その列の中の処理として枠で表す
-   * @typedef {object} Step
-   * @property {number} from 始点の列の番号
-   * @property {number} to 終点の列の番号
-   * @property {string} label 手順の説明
-   * @property {boolean} [cand] 案の経路なら true
-   * @property {number} [via] 途中で経由する列の番号
-   */
-
-  /**
    * 列の配置
    * @typedef {object} LaneLayout
    * @property {ReadonlyArray<number>} laneX 列ごとの中心の x 座標
@@ -268,5 +258,5 @@
   }
 
   addMarkers();
-  Object.assign(globalThis, { sequence });
+  globalThis.sequence = sequence;
 })();

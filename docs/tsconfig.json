@@ -6,5 +6,5 @@
     "lib": ["esnext", "dom", "dom.iterable"],
     "noUncheckedIndexedAccess": false
   },
-  "include": ["**/*.js"]
+  "include": ["**/*.js", "**/*.d.ts"]
 }
