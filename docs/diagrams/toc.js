@@ -85,6 +85,7 @@
 
   /** @param {boolean} isOpen toc を展開した状態にするか */
   function setTocOpen(isOpen) {
+    document.body.classList.add('toc-animated');
     document.body.classList.toggle('toc-open', isOpen);
     tocToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     tocToggle.setAttribute('aria-label', isOpen ? '目次を閉じる' : '目次を開く');

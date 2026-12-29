@@ -319,6 +319,9 @@ nav.toc .toc-pages {
     box-shadow: 6px 0 24px rgba(0, 0, 0, 0.18);
     transform: translateX(-100%);
     visibility: hidden;
+  }
+  /* 読み込み直後にたたむ動きを見せないよう、アニメーションは最初の開閉の操作から付ける */
+  .toc-animated nav.toc {
     transition:
       transform 0.18s ease,
       visibility 0.18s;
@@ -336,7 +339,7 @@ nav.toc .toc-pages {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  nav.toc {
+  .toc-animated nav.toc {
     transition: none;
   }
 }
