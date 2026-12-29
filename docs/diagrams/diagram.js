@@ -25,34 +25,44 @@
   }
 
   /**
+   * 列の中心の x 座標を返す
+   * @param {Readonly<LaneLayout>} layout 列の配置
+   * @param {number} lane 列の番号
+   * @returns {number} 列の中心の x 座標
+   */
+  function laneCenterX({ laneX }, lane) {
+    const x = laneX[lane];
+    if (x === undefined) throw new Error(`列の番号が範囲の外です: ${lane}`);
+    return x;
+  }
+
+  /**
    * 列の見出しと、その下に伸びる縦線を作る
    * @param {ReadonlyArray<string>} lanes 列の名前
    * @param {Readonly<LaneLayout>} layout 列の配置
    * @param {number} height 図の高さ
    * @returns {SVGElement[]} 作った要素
    */
-  function laneNodes(lanes, { laneX, boxWidth }, height) {
+  function laneNodes(lanes, layout, height) {
     /** 縦線の下端から図の下端までの間隔 */
     const LIFE_LINE_BOTTOM_SPACE = 8;
 
-    return lanes.flatMap((name, index) => [
-      el('line', {
-        class: 'life',
-        x1: laneX[index],
-        x2: laneX[index],
-        y1: 42,
-        y2: height - LIFE_LINE_BOTTOM_SPACE,
-      }),
-      el('rect', {
-        class: 'lane',
-        x: laneX[index] - boxWidth / 2,
-        y: 8,
-        width: boxWidth,
-        height: 34,
-        rx: 6,
-      }),
-      el('text', { class: 'title', x: laneX[index], y: 30, 'text-anchor': 'middle' }, name),
-    ]);
+    const { boxWidth } = layout;
+    return lanes.flatMap((name, index) => {
+      const x = laneCenterX(layout, index);
+      return [
+        el('line', { class: 'life', x1: x, x2: x, y1: 42, y2: height - LIFE_LINE_BOTTOM_SPACE }),
+        el('rect', {
+          class: 'lane',
+          x: x - boxWidth / 2,
+          y: 8,
+          width: boxWidth,
+          height: 34,
+          rx: 6,
+        }),
+        el('text', { class: 'title', x, y: 30, 'text-anchor': 'middle' }, name),
+      ];
+    });
   }
 
   /** 文字を縦の中央に置くために、ベースラインを中心から下げる量 */
@@ -65,13 +75,14 @@
    * @param {Readonly<LaneLayout>} layout 列の配置
    * @returns {SVGElement[]} 作った要素
    */
-  function selfStepNodes(step, y, { laneX, boxWidth }) {
+  function selfStepNodes(step, y, layout) {
     /** 枠の高さ */
     const SELF_BOX_HEIGHT = 30;
     /** 枠の左側に置く番号の分だけ、説明を右へ寄せる量 */
     const SELF_LABEL_SHIFT = 8;
 
-    const x = laneX[step.from];
+    const { boxWidth } = layout;
+    const x = laneCenterX(layout, step.from);
     const suffix = step.cand === true ? ' cand' : '';
     return [
       el('rect', {
@@ -124,7 +135,7 @@
    * @param {Readonly<LaneLayout>} layout 列の配置
    * @returns {SVGElement[]} 作った要素
    */
-  function arrowStepNodes(step, y, { laneX }) {
+  function arrowStepNodes(step, y, layout) {
     /** 始点の列にある番号の丸を避けるために、矢印の始点を縦線から離す量 */
     const ARROW_START_GAP = 12;
     /** 矢印の終点を、終点の列の縦線から離す量 */
@@ -134,8 +145,9 @@
 
     const isCandidate = step.cand === true;
     const suffix = isCandidate ? ' cand' : '';
-    const x1 = laneX[step.from];
-    const x2 = laneX[step.to];
+    const x1 = laneCenterX(layout, step.from);
+    const x2 = laneCenterX(layout, step.to);
+    const viaX = step.via === undefined ? undefined : laneCenterX(layout, step.via);
     const direction = x2 > x1 ? 1 : -1;
     const nodes = [
       el('line', {
@@ -147,11 +159,11 @@
         'marker-end': isCandidate ? 'url(#ah-c)' : 'url(#ah)',
       }),
     ];
-    if (step.via !== undefined) {
-      nodes.push(el('circle', { class: `self${suffix}`, cx: laneX[step.via], cy: y, r: 5 }));
+    if (viaX !== undefined) {
+      nodes.push(el('circle', { class: `self${suffix}`, cx: viaX, cy: y, r: 5 }));
     }
     // 説明は矢印の中央に置く。経由する列があるときは、始点と経由する列の中央に置く
-    const labelEndX = step.via === undefined ? x2 : laneX[step.via];
+    const labelEndX = viaX ?? x2;
     const labelX = (x1 + labelEndX) / 2 + direction * LABEL_SHIFT;
     nodes.push(...arrowLabelNodes(step, labelX, y));
     return nodes;
@@ -175,7 +187,7 @@
 
     const y = TOP + GAP * index;
     const suffix = step.cand === true ? ' cand' : '';
-    const x1 = layout.laneX[step.from];
+    const x1 = laneCenterX(layout, step.from);
     const isSelf = step.from === step.to;
     const numberX = isSelf ? x1 - layout.boxWidth / 2 + NUMBER_INSET : x1;
     return [
@@ -238,10 +250,10 @@
       style: 'position:absolute',
     });
     const defs = el('defs', {});
-    for (const [id, className] of [
-      ['ah', 'head'],
-      ['ah-c', 'head cand'],
-      ['ah-b', 'head build'],
+    for (const { id, className } of [
+      { id: 'ah', className: 'head' },
+      { id: 'ah-c', className: 'head cand' },
+      { id: 'ah-b', className: 'head build' },
     ]) {
       const marker = el('marker', {
         id,
