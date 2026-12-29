@@ -4,5 +4,4 @@ export default defineConfig({
   semi: true,
   singleQuote: true,
   sortImports: true,
-  ignorePatterns: ['docs/**'],
 });
