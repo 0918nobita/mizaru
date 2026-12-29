@@ -15,6 +15,9 @@ export default defineConfig({
     perf: 'warn',
   },
   rules: {
+    // Pedantic
+    'typescript/prefer-readonly-parameter-types': ['error', { ignoreInferredTypes: true }],
+
     // Restriction
     'default-case': 'error',
     'no-alert': 'error',
