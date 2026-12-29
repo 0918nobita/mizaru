@@ -223,7 +223,7 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ['oxfmt.config.ts', 'oxlint.config.ts'],
+      files: ['oxfmt.config.ts', 'oxlint.config.ts', 'stylelint.config.ts'],
       rules: {
         'import/no-default-export': 'off',
       },
