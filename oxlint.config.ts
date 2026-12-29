@@ -81,5 +81,11 @@ export default defineConfig({
         'unicorn/no-anonymous-default-export': 'error',
       },
     },
+    {
+      files: ['docs/**'],
+      rules: {
+        'no-magic-numbers': 'off',
+      },
+    },
   ],
 });
