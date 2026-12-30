@@ -1,0 +1,172 @@
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --text: #1f2328;
+  --muted: #5f6670;
+  --line: #d8dbe0;
+  --code-bg: #f2f3f5;
+  --accent: #1f6fb2;
+  --accent-bg: #e8f2fb;
+  --decided: #1f6fb2;
+  --decided-bg: #e8f2fb;
+  --candidate: #b4580f;
+  --candidate-bg: #fdf1e6;
+  --undecided: #7a5d00;
+  --undecided-bg: #fdf6dc;
+  --undecided-line: #d9bd55;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181c;
+    --surface: #1e2126;
+    --text: #e6e8eb;
+    --muted: #a3a9b2;
+    --line: #353a42;
+    --code-bg: #262a30;
+    --accent: #7cb7ea;
+    --accent-bg: #1c2d3d;
+    --decided: #7cb7ea;
+    --decided-bg: #1c2d3d;
+    --candidate: #f0a35e;
+    --candidate-bg: #3a2a1c;
+    --undecided: #e3c765;
+    --undecided-bg: #3a331a;
+    --undecided-line: #8a7a30;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* 配置。目次のあるページは .layout で 2 列にし、無いページ (index.html) は main だけを中央に置く */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1040px);
+  gap: 36px;
+  justify-content: center;
+  padding: 0 20px;
+}
+main {
+  min-width: 0;
+  padding: 32px 0 80px;
+}
+body > main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 32px 20px 80px;
+}
+
+h1,
+h2,
+h3 {
+  scroll-margin-top: 16px;
+}
+h1 {
+  font-size: 24px;
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+h2 {
+  font-size: 19px;
+  margin: 48px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.5;
+}
+h3 {
+  font-size: 15px;
+  margin: 28px 0 6px;
+}
+p {
+  margin: 0 0 12px;
+}
+ul,
+ol {
+  margin: 0 0 12px;
+  padding-left: 1.4em;
+}
+li > ul,
+li > ol {
+  margin-bottom: 0;
+}
+a {
+  color: var(--accent);
+}
+code {
+  background: var(--code-bg);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.lead {
+  color: var(--muted);
+}
+.note {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 16px 0;
+}
+.note ul:last-child,
+.note p:last-child {
+  margin-bottom: 0;
+}
+.caption {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0 12px;
+}
+.warn {
+  background: var(--undecided-bg);
+  border: 1px solid var(--undecided-line);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 16px 0;
+}
+.warn ul:last-child,
+.warn p:last-child {
+  margin-bottom: 0;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 0 7px;
+  border-radius: 10px;
+  margin-right: 6px;
+  border: 1px solid;
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+.tag.d {
+  color: var(--decided);
+  background: var(--decided-bg);
+  border-color: var(--decided);
+}
+.tag.c {
+  color: var(--candidate);
+  background: var(--candidate-bg);
+  border-color: var(--candidate);
+  border-style: dashed;
+}
+.tag.u {
+  color: var(--undecided);
+  background: var(--undecided-bg);
+  border-color: var(--undecided-line);
+}

@@ -1,0 +1,39 @@
+ol.pages {
+  list-style: none;
+  counter-reset: page;
+  margin: 12px 0 16px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+ol.pages li {
+  counter-increment: page;
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 16px 10px 48px;
+}
+ol.pages li::before {
+  content: counter(page);
+  position: absolute;
+  left: 14px;
+  top: 11px;
+  width: 1.6em;
+  height: 1.6em;
+  line-height: 1.6em;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+ol.pages a {
+  font-weight: 600;
+}
+ol.pages .desc {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
