@@ -1,4 +1,6 @@
 ---
+import { uniqueId } from '#lib/uniqueId.ts';
+
 import type { TocGroup } from './Toc.types.ts';
 
 import './Toc.css';
@@ -8,6 +10,9 @@ type Props = {
 };
 
 const { groups } = Astro.props;
+
+/** 目次の要素の id。上端のバーのボタンが aria-controls で指す */
+const tocId = uniqueId('toc');
 
 /** サイトの中のページ。path は base からの相対パスで、前後に / を付けない */
 const PAGES = [
@@ -43,7 +48,7 @@ const pageLinks = PAGES.map(({ path, label }) => {
     class="toc-toggle"
     aria-label="目次を開く"
     aria-expanded="false"
-    aria-controls="toc"
+    aria-controls={tocId}
   >
     <svg class="icon-open" viewBox="0 0 20 20" aria-hidden="true">
       <path
@@ -67,7 +72,7 @@ const pageLinks = PAGES.map(({ path, label }) => {
   <span class="toc-now"></span>
 </div>
 <div class="toc-backdrop"></div>
-<nav class="toc" id="toc" aria-label="目次">
+<nav class="toc" id={tocId} aria-label="目次">
   <p class="toc-title">目次</p>
   {groups.map(({ title, items }) => (
     <>

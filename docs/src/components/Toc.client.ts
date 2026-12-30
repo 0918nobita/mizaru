@@ -128,9 +128,9 @@ function setTocOpen(tocToggle: Element, isOpen: boolean): void {
 
 /** 目次に小見出しを足し、開閉の操作と、読んでいる位置の表示を有効にする */
 export function setUpToc(): void {
-  const toc = document.querySelector('#toc');
+  const toc = document.querySelector('nav.toc');
   if (toc === null) {
-    throw new Error('#toc 要素の取得に失敗しました');
+    throw new Error('nav.toc 要素の取得に失敗しました');
   }
   const tocToggle = document.querySelector('.toc-toggle');
   if (tocToggle === null) {
