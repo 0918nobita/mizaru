@@ -270,6 +270,17 @@
 - OS の更新とバックアップは自分で行う
 - 採らなかった候補: コンテナのサービスとデータベースのサービスを組み合わせる。管理の手間は少ないが、記録を別の会社に置くことになる
 
+### 拡張の manifest は V3 にする (決定 2026-12-30)
+
+- 理由: 今後の拡張性を考えた
+- Firefox は V2 と V3 のどちらも使える。V3 は PC・Android とも 109 から使える
+- Firefox の V3 での書き方 (2026-12-30 に MDN の互換性のデータで調べた)
+  - バックグラウンドは `background.scripts` に書く。`background.service_worker` は Firefox では使えない
+  - サイトへのアクセスの許可は `host_permissions` に書く
+  - `tabs.executeScript` は V2 専用。スクリプトの挿入には `scripting` を使う
+  - `webRequestBlocking` の権限に、V2 専用という注記は無い
+- Android の Firefox で使えない API は、「調べたこと」にまとめた
+
 ## 進め方
 
 ### 個人ごとに違うものは、リポジトリに含めない (決定 2026-12-20)
@@ -322,6 +333,64 @@
 - 常用するには署名が要る。`web-ext sign` で、公開せずに自分だけで配る形 (unlisted) の署名付き XPI を作れる
 - 端末では「Firefox について」のロゴを 5 回タップして隠しメニューを表示し、「ファイルから拡張機能をインストール」で XPI を選ぶ
 - 出典: [Installing self-distributed extensions](https://extensionworkshop.com/documentation/publish/install-self-distributed/)
+
+### Android の Firefox で使えない拡張の API (2026-12-30 に MDN の互換性のデータで調べた。端末では試していない)
+
+PC の Firefox で使えて、Android の Firefox で使えないものを、データから機械的に抜き出した
+
+名前空間ごと使えない API
+
+| API                                                                                                      | 用途                                       |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `history`                                                                                                | 閲覧履歴の読み書き                         |
+| `windows`                                                                                                | ウィンドウの取得と操作                     |
+| `menus` (`contextMenus`)                                                                                 | 長押しや右クリックのメニューへの項目追加   |
+| `commands`                                                                                               | キーボードショートカット                   |
+| `sidebarAction`                                                                                          | サイドバー                                 |
+| `omnibox`                                                                                                | アドレスバーに入力したキーワードの受け取り |
+| `search`                                                                                                 | 検索エンジンの一覧の取得と、検索の実行     |
+| `sessions`                                                                                               | 閉じたタブの復元、タブごとの値の保存       |
+| `identity`                                                                                               | OAuth の認証の流れ (`launchWebAuthFlow`)   |
+| `bookmarks`、`find`、`tabGroups`、`contextualIdentities`、`theme`、`devtools`、`captivePortal`、`pkcs11` | mizaru では使う予定がない                  |
+
+一部だけ使えない API
+
+- `tabs`
+  - 使えないメソッド: `move`、`duplicate`、`discard`、`hide`、`show`、`highlight`、ズーム、印刷、リーダーモードの切り替え
+  - `Tab` の `favIconUrl`、`openerTabId`、`cookieStoreId` は取得できない
+  - `tabs.query` は、開いているタブの一部しか返さないことがある
+  - `tabs.onUpdated` の `filter` 引数、`tabs.create` の `pinned` と `openerTabId` は使えない
+- `webRequest`
+  - 通信を止める処理と `filterResponseData` (応答の本文の書き換え) は、Android でも使える
+  - リスナーが受け取る `details` のうち、`incognito`、`thirdParty`、`urlClassification`、`cookieStoreId` は取得できない
+- `storage`
+  - `storage.sync` は Mozilla アカウントと同期されない。端末の中だけに保存される
+  - `storage.managed` は使えない
+- `runtime`: `connectNative` と `sendNativeMessage` は使えない
+- `action`
+  - ツールバーのボタンではなく、メニューの 1 項目として表示される
+  - `default_area` と `theme_icons` は使えない
+- manifest のキー
+  - `chrome_url_overrides` (新しいタブの差し替え) と  
+    `chrome_settings_overrides` (ホームと検索エンジンの差し替え) は使えない
+  - `web_accessible_resources` は、キー自体は対応、V3 の書き方 (`resources` と `matches`) は未対応と書かれていて、食い違っている。  
+    データの記載漏れかもしれない。使うときに端末で確かめる
+
+Android だけの欠けが見つからなかった API:  
+`webNavigation`、`scripting`、`declarativeNetRequest`、`alarms`、`permissions`、`notifications`、`cookies`、`idle`
+
+設計との関係
+
+- 計測: Android では拡張から閲覧履歴を読めない。開いたページは、拡張が `tabs` と `webNavigation` で自分で記録する
+  - `tabs.query` が一部しか返さないことがあるので、開いているタブの一覧を取り直す作りにはしない
+- 検索への介入: 既定の検索エンジンを自分の URL にする形 (ウ) は、Android では拡張から設定できない。  
+  本人が Firefox の設定で変えられるかは調べていない
+- 登録とつぶやき: 長押しのメニュー、ショートカット、サイドバーは使えない。  
+  Android で拡張が用意できる入口は、メニューの 1 項目 (`action`) と、ページに重ねる要素になる
+- 設定の共有: `storage.sync` では PC とスマホで共有できない。共有するものはサーバーに置く
+
+出典: [mdn/browser-compat-data](https://github.com/mdn/browser-compat-data) 8.1.14 (2026-12-17) の `webextensions`。  
+MDN の [Browser support for JavaScript APIs](https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions/Browser_support_for_JavaScript_APIs) の表は、このデータから作られている
 
 ### YouTube Data API v3 の利用の条件 (2026-12-20 に Google の資料で調べた。鍵を取って試してはいない)
 
