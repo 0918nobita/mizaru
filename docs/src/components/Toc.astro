@@ -1,0 +1,102 @@
+---
+import type { TocGroup } from './Toc.types.ts';
+
+import './Toc.css';
+
+type Props = {
+  groups: ReadonlyArray<Readonly<TocGroup>>;
+};
+
+const { groups } = Astro.props;
+
+/** サイトの中のページ。path は base からの相対パスで、前後に / を付けない */
+const PAGES = [
+  { path: '', label: '図の一覧' },
+  { path: 'diagrams/architecture', label: '全体の構成' },
+  { path: 'diagrams/flow-recording', label: '記録を蓄える流れ' },
+  { path: 'diagrams/flow-display', label: '表示の判断と介入画面の流れ' },
+  { path: 'diagrams/flow-ai-findings', label: 'AI 所見の生成と選別の流れ' },
+  { path: 'diagrams/flow-reflection', label: 'つぶやきと振り返りの流れ' },
+];
+
+/**
+ * 末尾の / を取り除く
+ * @param path パス
+ * @returns 末尾に / の付かないパス
+ */
+function withoutTrailingSlash(path: string): string {
+  return path.endsWith('/') ? path.slice(0, -1) : path;
+}
+
+const base = withoutTrailingSlash(import.meta.env.BASE_URL);
+const currentPath = withoutTrailingSlash(Astro.url.pathname);
+
+const pageLinks = PAGES.map(({ path, label }) => {
+  const pagePath = path === '' ? base : `${base}/${path}`;
+  return { href: `${pagePath}/`, label, isCurrent: pagePath === currentPath };
+});
+---
+
+<div class="toc-bar">
+  <button
+    type="button"
+    class="toc-toggle"
+    aria-label="目次を開く"
+    aria-expanded="false"
+    aria-controls="toc"
+  >
+    <svg class="icon-open" viewBox="0 0 20 20" aria-hidden="true">
+      <path
+        d="M3 5h14M3 10h14M3 15h14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      ></path>
+    </svg>
+    <svg class="icon-close" viewBox="0 0 20 20" aria-hidden="true">
+      <path
+        d="M5 5l10 10M15 5L5 15"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      ></path>
+    </svg>
+  </button>
+  <span class="toc-now"></span>
+</div>
+<div class="toc-backdrop"></div>
+<nav class="toc" id="toc" aria-label="目次">
+  <p class="toc-title">目次</p>
+  {groups.map(({ title, items }) => (
+    <>
+      <p class="toc-group">{title}</p>
+      <ul>
+        {items.map(({ id, label }) => (
+          <li>
+            <a href={`#${id}`}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </>
+  ))}
+  <div class="toc-pages">
+    <p class="toc-group">mizaru の図</p>
+    <ul>
+      {pageLinks.map(({ href, label, isCurrent }) => (
+        <li>
+          <a href={href} aria-current={isCurrent ? 'page' : undefined}>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>
+
+<script>
+  import { setUpToc } from './Toc.client.ts';
+
+  setUpToc();
+</script>

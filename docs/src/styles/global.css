@@ -49,14 +49,7 @@ body {
   line-height: 1.7;
 }
 
-/* 配置。目次のあるページは .layout で 2 列にし、無いページ (index.html) は main だけを中央に置く */
-.layout {
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1040px);
-  gap: 36px;
-  justify-content: center;
-  padding: 0 20px;
-}
+/* 配置。目次のあるページは DiagramLayout が 2 列にし、無いページは main だけを中央に置く */
 main {
   min-width: 0;
   padding: 32px 0 80px;

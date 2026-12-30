@@ -1,0 +1,22 @@
+/* 目次と本文を 2 列に並べる */
+.layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1040px);
+  gap: 36px;
+  justify-content: center;
+  padding: 0 20px;
+}
+
+/* 幅の狭い画面では目次をたたむので、本文だけを置く */
+@media (max-width: 1000px) {
+  .layout {
+    display: block;
+  }
+}
+
+/* 幅の狭い画面 (スマホ): 余白を詰める */
+@media (max-width: 700px) {
+  .layout {
+    padding: 0 14px;
+  }
+}

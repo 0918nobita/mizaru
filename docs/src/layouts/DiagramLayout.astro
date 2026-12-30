@@ -1,16 +1,24 @@
 ---
+import Toc from '#components/Toc.astro';
+import type { TocGroup } from '#components/Toc.types.ts';
+
 import BaseLayout from './BaseLayout.astro';
+
+import './DiagramLayout.css';
 
 type Props = {
   children: unknown;
   title: string;
+  /** 目次に載せる、ページの中の見出し */
+  tocGroups: ReadonlyArray<Readonly<TocGroup>>;
 };
 
-const { title } = Astro.props;
+const { title, tocGroups } = Astro.props;
 ---
 
 <BaseLayout title={title}>
   <div class="layout">
+    <Toc groups={tocGroups} />
     <main>
       <slot />
     </main>
