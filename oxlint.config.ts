@@ -232,6 +232,13 @@ export default defineConfig({
       },
     },
     {
+      files: ['**/*.astro', '**/*.ts'],
+      rules: {
+        'jsdoc/require-param-type': 'off',
+        'jsdoc/require-returns-type': 'off',
+      },
+    },
+    {
       files: ['**/*.spec.ts'],
       rules: {
         // 誤検知を防ぐために *.spec.ts でのみ設定している
