@@ -1,0 +1,26 @@
+{
+  "name": "@mizaru/docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#components/*": "./src/components/*",
+    "#layouts/*": "./src/layouts/*",
+    "#lib/*": "./src/lib/*",
+    "#styles/*": "./src/styles/*"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro sync && tsrs --fast --runExternalCode"
+  },
+  "devDependencies": {
+    "@astrojs/ts-content-mapper": "0.2.1",
+    "@astrojs/ts-plugin": "1.11.1",
+    "astro": "7.5.3",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "tsrs": "catalog:"
+  }
+}

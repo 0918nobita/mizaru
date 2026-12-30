@@ -3,7 +3,15 @@
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
-    "lib": ["esnext", "dom", "dom.iterable"]
+    "jsx": "preserve",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "plugins": [{ "name": "@astrojs/ts-plugin" }]
   },
-  "include": ["**/*.js", "**/*.d.ts"]
+  "contentMappers": [
+    {
+      "package": "@astrojs/ts-content-mapper",
+      "extensions": [".astro"]
+    }
+  ],
+  "include": [".astro/types.d.ts", "**/*.js", "**/*.d.ts", "astro.config.ts", "src/**/*"]
 }

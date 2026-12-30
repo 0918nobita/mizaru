@@ -1,3 +1,6 @@
+[env]
+TSRS_LINT_RUN_EXTERNAL_CODE = "1"
+
 [tools]
 node = "26.15.1"
 pnpm = "12.31.0"

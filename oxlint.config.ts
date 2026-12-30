@@ -20,11 +20,14 @@ export default defineConfig({
   // https://oxc.rs/docs/guide/usage/linter/config.html#enable-groups-of-rules-with-categories
   categories: {
     correctness: 'error',
+    suspicious: 'error',
     pedantic: 'warn',
     perf: 'warn',
-    suspicious: 'error',
   },
   rules: {
+    // Suspicious
+    'import/no-unassigned-import': ['error', { allow: ['**/*.css'] }],
+
     // Pedantic
     // typescript/require-await と被るため無効化している
     'require-await': 'off',
@@ -223,7 +226,7 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ['oxfmt.config.ts', 'oxlint.config.ts', 'stylelint.config.ts'],
+      files: ['astro.config.ts', 'oxfmt.config.ts', 'oxlint.config.ts', 'stylelint.config.ts'],
       rules: {
         'import/no-default-export': 'off',
       },
