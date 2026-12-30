@@ -1,0 +1,18 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+type Props = {
+  children: unknown;
+  title: string;
+};
+
+const { title } = Astro.props;
+---
+
+<BaseLayout title={title}>
+  <div class="layout">
+    <main>
+      <slot />
+    </main>
+  </div>
+</BaseLayout>
