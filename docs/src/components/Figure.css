@@ -1,0 +1,22 @@
+/* 幅に収まらない図は .figure の中で横にスクロールする */
+.figure {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px;
+  margin: 16px 0 10px;
+  overflow-x: auto;
+}
+.figure svg {
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+  display: block;
+}
+
+/* 幅の狭い画面 (スマホ): 余白を詰める */
+@media (max-width: 700px) {
+  .figure {
+    padding: 12px;
+  }
+}

@@ -1,0 +1,32 @@
+---
+import { uniqueId } from '#lib/uniqueId.ts';
+
+import ArrowMarkers from './ArrowMarkers.astro';
+import type { ArrowMarkerIds, ArrowRefs } from './ArrowMarkers.types.ts';
+
+import '#styles/diagramSvg.css';
+import './Figure.css';
+
+type Props = {
+  /** 図の中身を返す関数。矢印の先端への参照を受け取る */
+  children: (arrows: Readonly<ArrowRefs>) => unknown;
+};
+
+const markerIds: ArrowMarkerIds = {
+  decided: uniqueId('arrow'),
+  candidate: uniqueId('arrow-cand'),
+  build: uniqueId('arrow-build'),
+};
+const arrows: ArrowRefs = {
+  decided: `url(#${markerIds.decided})`,
+  candidate: `url(#${markerIds.candidate})`,
+  build: `url(#${markerIds.build})`,
+};
+
+const content = await Astro.slots.render('default', [arrows]);
+---
+
+<ArrowMarkers ids={markerIds} />
+<div class="figure">
+  <Fragment set:html={content} />
+</div>

@@ -1,0 +1,20 @@
+---
+import './DataTable.css';
+
+type Props = {
+  children: unknown;
+  /**
+   * 幅の狭い画面での列の幅。wide は文の長いセルが並ぶ表、list はセルに箇条書きが入る表に使う。
+   * 指定しなければ、列を広げない
+   */
+  columns?: 'wide' | 'list';
+};
+
+const { columns } = Astro.props;
+---
+
+<div class="table-wrap">
+  <table class={columns === undefined ? undefined : `cols-${columns}`}>
+    <slot />
+  </table>
+</div>

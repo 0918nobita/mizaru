@@ -1,0 +1,31 @@
+---
+import '#styles/diagramSvg.css';
+import './Legend.css';
+---
+
+<div class="legend">
+  <span>
+    <svg viewBox="0 0 44 14">
+      <rect class="box" x="1" y="1" width="42" height="12" rx="3"></rect>
+    </svg>
+    実線の枠と ●: 決まったこと
+  </span>
+  <span>
+    <svg viewBox="0 0 44 14">
+      <rect class="box cand" x="1" y="1" width="42" height="12" rx="3"></rect>
+    </svg>
+    破線の枠と ○: 案。採否は決まっていない
+  </span>
+  <span>
+    <svg viewBox="0 0 44 14">
+      <line class="flow" x1="2" y1="7" x2="42" y2="7"></line>
+    </svg>
+    実線の矢印: 決まっている経路
+  </span>
+  <span>
+    <svg viewBox="0 0 44 14">
+      <line class="flow cand" x1="2" y1="7" x2="42" y2="7"></line>
+    </svg>
+    破線の矢印: 案の経路
+  </span>
+</div>

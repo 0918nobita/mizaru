@@ -1,0 +1,36 @@
+---
+import type { ArrowMarkerIds } from './ArrowMarkers.types.ts';
+
+import '#styles/diagramSvg.css';
+
+type Props = {
+  /** 矢印の先端に付ける id */
+  ids: Readonly<ArrowMarkerIds>;
+};
+
+const { ids } = Astro.props;
+
+const markers = [
+  { id: ids.decided, className: 'head' },
+  { id: ids.candidate, className: 'head cand' },
+  { id: ids.build, className: 'head build' },
+];
+---
+
+<svg width="0" height="0" aria-hidden="true" style="position: absolute">
+  <defs>
+    {markers.map(({ id, className }) => (
+      <marker
+        id={id}
+        viewBox="0 0 10 10"
+        refX="9"
+        refY="5"
+        markerWidth="8"
+        markerHeight="8"
+        orient="auto-start-reverse"
+      >
+        <path class={className} d="M0,0 L10,5 L0,10 z" />
+      </marker>
+    ))}
+  </defs>
+</svg>
