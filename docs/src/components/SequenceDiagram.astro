@@ -1,0 +1,92 @@
+---
+import Figure from './Figure.astro';
+import { layoutSequence } from './SequenceDiagram.layout.ts';
+import type { Step } from './SequenceDiagram.types.ts';
+
+import './SequenceDiagram.css';
+
+type Props = {
+  /** 列の名前 */
+  lanes: readonly string[];
+  /** 手順 */
+  steps: ReadonlyArray<Readonly<Step>>;
+};
+
+const { lanes, steps } = Astro.props;
+
+const layout = layoutSequence(lanes, steps);
+---
+
+<Figure>
+  {(arrows) => (
+    <svg
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      role="img"
+      aria-label={`${lanes.join('、')}の間の流れ`}
+    >
+      {layout.lanes.map((lane) => (
+        <>
+          <line class="life" x1={lane.x} x2={lane.x} y1="42" y2={layout.lifeLineBottom} />
+          <rect class="lane" x={lane.boxX} y="8" width={layout.boxWidth} height="34" rx="6" />
+          <text class="title" x={lane.x} y="30" text-anchor="middle">
+            {lane.name}
+          </text>
+        </>
+      ))}
+      {layout.steps.map((step) => (
+        <>
+          {step.kind === 'self' ? (
+            <rect
+              class:list={['self', { cand: step.isCandidate }]}
+              x={step.boxX}
+              y={step.boxY}
+              width={layout.boxWidth}
+              height={step.boxHeight}
+              rx="6"
+            />
+          ) : (
+            <>
+              <line
+                class:list={['flow', { cand: step.isCandidate }]}
+                x1={step.x1}
+                x2={step.x2}
+                y1={step.y}
+                y2={step.y}
+                marker-end={step.isCandidate ? arrows.candidate : arrows.decided}
+              />
+              {step.viaX !== undefined && (
+                <circle
+                  class:list={['self', { cand: step.isCandidate }]}
+                  cx={step.viaX}
+                  cy={step.y}
+                  r="5"
+                />
+              )}
+              {step.labelBackground !== undefined && (
+                <rect
+                  class="label-bg"
+                  x={step.labelBackground.x}
+                  y={step.labelBackground.y}
+                  width={step.labelBackground.width}
+                  height="17"
+                />
+              )}
+            </>
+          )}
+          <text x={step.labelX} y={step.labelY} text-anchor="middle">
+            {step.label}
+          </text>
+          <circle
+            class:list={['num-bg', { cand: step.isCandidate }]}
+            cx={step.numberX}
+            cy={step.y}
+            r="10"
+          />
+          <text class="num" x={step.numberX} y={step.numberTextY} text-anchor="middle">
+            {step.number}
+          </text>
+        </>
+      ))}
+    </svg>
+  )}
+</Figure>

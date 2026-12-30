@@ -1,0 +1,33 @@
+/* 流れの図 (列と手順) の中の要素 */
+svg .life {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+svg .lane {
+  fill: var(--code-bg);
+  stroke: var(--line);
+}
+svg .self {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.2;
+}
+svg .self.cand {
+  stroke: var(--candidate);
+  stroke-dasharray: 6 4;
+}
+svg .num-bg {
+  fill: var(--text);
+}
+svg .num-bg.cand {
+  fill: var(--candidate);
+}
+svg .num {
+  fill: var(--surface);
+  font-size: 11px;
+  font-weight: 700;
+}
+svg .label-bg {
+  fill: var(--surface);
+}
