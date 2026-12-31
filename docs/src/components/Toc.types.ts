@@ -8,8 +8,8 @@ export type TocItem = {
 
 /** 目次の項目のまとまり */
 export type TocGroup = {
-  /** まとまりの見出し */
-  title: string;
+  /** まとまりの見出し。省くと、見出しなしで項目を並べる */
+  title?: string;
   /** まとまりに入る項目 */
   items: ReadonlyArray<Readonly<TocItem>>;
 };

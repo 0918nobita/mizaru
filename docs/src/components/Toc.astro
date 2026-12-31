@@ -76,7 +76,7 @@ const pageLinks = PAGES.map(({ path, label }) => {
   <p class="toc-title">目次</p>
   {groups.map(({ title, items }) => (
     <>
-      <p class="toc-group">{title}</p>
+      {title !== undefined && <p class="toc-group">{title}</p>}
       <ul>
         {items.map(({ id, label }) => (
           <li>
