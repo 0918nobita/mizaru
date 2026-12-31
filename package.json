@@ -6,7 +6,7 @@
   "scripts": {
     "prepare": "[ \"${SKIP_INSTALL_BROWSER:-}\" = \"1\" ] || pnpm exec playwright install chromium",
     "typecheck": "tsrs --fast && pnpm -r typecheck",
-    "lint": "oxlint --deny-warnings && stylelint \"**/*.css\"",
+    "lint": "oxlint --deny-warnings && stylelint \"**/*.{astro,css}\"",
     "format": "oxfmt --check",
     "format:write": "oxfmt",
     "check:versions": "node scripts/checkDuplicateVersions.ts"
@@ -16,6 +16,7 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "playwright": "1.66.1",
+    "postcss-html": "2.0.1",
     "stylelint": "18.3.0",
     "stylelint-config-recommended": "19.1.0",
     "stylelint-plugin-use-baseline": "1.5.0",
