@@ -4,6 +4,22 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { defineConfig } from 'astro/config';
 import { defineHastPlugin } from 'satteri';
 
+/** 表を .table-wrap で囲む。幅に収まらない表を、その中で横にスクロールできるようにする */
+export const wrapTables = defineHastPlugin({
+  name: 'wrap-tables',
+  element: {
+    filter: ['table'],
+    visit: (node, ctx) => {
+      ctx.wrapNode(node, {
+        type: 'element',
+        tagName: 'div',
+        properties: { className: ['table-wrap'] },
+        children: [],
+      });
+    },
+  },
+});
+
 const BASE = '/mizaru';
 const docsDir = new URL('./', import.meta.url);
 
@@ -58,6 +74,6 @@ export default defineConfig({
   srcDir: './src',
   publicDir: './public',
   markdown: {
-    processor: satteri({ hastPlugins: [rewriteLinks] }),
+    processor: satteri({ hastPlugins: [wrapTables, rewriteLinks] }),
   },
 });
