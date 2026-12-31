@@ -5,6 +5,7 @@
     "moduleResolution": "nodenext",
     "target": "esnext",
     "moduleDetection": "force",
+    "types": ["node"],
     "skipLibCheck": true,
     "strict": true,
     "allowImportingTsExtensions": true,
@@ -13,5 +14,5 @@
     "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true
   },
-  "include": ["src", "oxfmt.config.ts", "oxlint.config.ts", "stylelint.config.ts"]
+  "include": ["src", "scripts", "oxfmt.config.ts", "oxlint.config.ts", "stylelint.config.ts"]
 }

@@ -8,9 +8,11 @@
     "typecheck": "tsrs --fast && pnpm -r typecheck",
     "lint": "oxlint --deny-warnings && stylelint \"**/*.css\"",
     "format": "oxfmt --check",
-    "format:write": "oxfmt"
+    "format:write": "oxfmt",
+    "check:versions": "node scripts/checkDuplicateVersions.ts"
   },
   "devDependencies": {
+    "@types/node": "26.6.12",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "playwright": "1.66.1",
