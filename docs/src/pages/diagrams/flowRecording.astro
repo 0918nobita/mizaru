@@ -2,13 +2,13 @@
 import Legend from '#components/Legend.astro';
 import SequenceDiagram from '#components/SequenceDiagram.astro';
 import Steps from '#components/Steps.astro';
-import DiagramLayout from '#layouts/DiagramLayout.astro';
+import TocLayout from '#layouts/TocLayout.astro';
 
 /** 計測と体調・メンタルの入力の図の列 */
 const MAIN_LANES = ['拡張', 'Cloudflare', 'Rust のサーバー', 'PostgreSQL'];
 ---
 
-<DiagramLayout
+<TocLayout
   title="mizaru: 記録を蓄える流れ"
   tocGroups={[
     {
@@ -126,4 +126,4 @@ const MAIN_LANES = ['拡張', 'Cloudflare', 'Rust のサーバー', 'PostgreSQL'
   <p class="caption">
     外部の履歴には開いていた時間がない。表示の判断に使うのは拡張の記録で、外部の履歴は過去の傾向を見る用途になる
   </p>
-</DiagramLayout>
+</TocLayout>

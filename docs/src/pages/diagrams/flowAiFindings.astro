@@ -2,10 +2,10 @@
 import Legend from '#components/Legend.astro';
 import SequenceDiagram from '#components/SequenceDiagram.astro';
 import Steps from '#components/Steps.astro';
-import DiagramLayout from '#layouts/DiagramLayout.astro';
+import TocLayout from '#layouts/TocLayout.astro';
 ---
 
-<DiagramLayout
+<TocLayout
   title="mizaru: AI 所見の生成と選別の流れ"
   tocGroups={[
     {
@@ -119,4 +119,4 @@ import DiagramLayout from '#layouts/DiagramLayout.astro';
       コメント欄の内容は、他のユーザーの滞在時間の代わりに使う。滞在時間はサイトが公開していないので手に入らない
     </li>
   </ul>
-</DiagramLayout>
+</TocLayout>

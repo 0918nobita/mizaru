@@ -4,13 +4,13 @@ import Figure from '#components/Figure.astro';
 import Legend from '#components/Legend.astro';
 import SequenceDiagram from '#components/SequenceDiagram.astro';
 import Steps from '#components/Steps.astro';
-import DiagramLayout from '#layouts/DiagramLayout.astro';
+import TocLayout from '#layouts/TocLayout.astro';
 
 /** 表示の判断と登録の図の列 */
 const MAIN_LANES = ['拡張', 'Cloudflare', 'Rust のサーバー', 'PostgreSQL'];
 ---
 
-<DiagramLayout
+<TocLayout
   title="mizaru: 表示の判断と介入画面の流れ"
   tocGroups={[
     {
@@ -574,4 +574,4 @@ const MAIN_LANES = ['拡張', 'Cloudflare', 'Rust のサーバー', 'PostgreSQL'
       <span class="tag c">案</span>登録した時点で、今開いているページにも表示の判断を行う (1 の流れ)
     </li>
   </Steps>
-</DiagramLayout>
+</TocLayout>

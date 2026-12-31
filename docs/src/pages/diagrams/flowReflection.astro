@@ -3,10 +3,10 @@ import DataTable from '#components/DataTable.astro';
 import Legend from '#components/Legend.astro';
 import SequenceDiagram from '#components/SequenceDiagram.astro';
 import Steps from '#components/Steps.astro';
-import DiagramLayout from '#layouts/DiagramLayout.astro';
+import TocLayout from '#layouts/TocLayout.astro';
 ---
 
-<DiagramLayout
+<TocLayout
   title="mizaru: つぶやきと振り返りの流れ"
   tocGroups={[
     {
@@ -207,4 +207,4 @@ import DiagramLayout from '#layouts/DiagramLayout.astro';
   <p class="caption">
     振り返りは、メンタルの入力が毎日続いていることが前提になる。入力のない日が多いと「悪い時期」を決められない。休日も含めて入力を続けやすい形にする必要がある
   </p>
-</DiagramLayout>
+</TocLayout>
