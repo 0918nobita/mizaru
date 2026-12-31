@@ -2,7 +2,8 @@
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, render } from 'astro:content';
 
-import BaseLayout from '#layouts/BaseLayout.astro';
+import type { TocGroup } from '#components/Toc.types.ts';
+import TocLayout from '#layouts/TocLayout.astro';
 
 import '#styles/table.css';
 
@@ -23,12 +24,24 @@ export const getStaticPaths = async (): Promise<
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 
+const pageHeading = headings.find(({ depth }) => depth === 1);
+
 /** 最初の h1 を題名にする。見つからなければ entry.id にフォールバックする */
-const title = headings.find(({ depth }) => depth === 1)?.text ?? entry.id;
+const title = pageHeading?.text ?? entry.id;
+
+/** 目次。h1 と h2 を載せる。h3 は Toc.client.ts がブラウザで足す */
+const tocGroups: TocGroup[] = [
+  {
+    items: [
+      ...(pageHeading === undefined ? [] : [{ id: pageHeading.slug, label: 'このページについて' }]),
+      ...headings
+        .filter(({ depth }) => depth === 2)
+        .map(({ slug, text }) => ({ id: slug, label: text })),
+    ],
+  },
+];
 ---
 
-<BaseLayout title={title}>
-  <main>
-    <Content />
-  </main>
-</BaseLayout>
+<TocLayout title={title} tocGroups={tocGroups}>
+  <Content />
+</TocLayout>
