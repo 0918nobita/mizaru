@@ -68,7 +68,7 @@ function buildIndex(toc: Element): TocIndex {
 }
 
 /**
- * 読み進めた見出しのうち、最後のものを返す。どの見出しにも達していなければ #top を返す
+ * 読み進めた見出しのうち、最後のものを返す。どの見出しにも達していなければ、ページの最初の h1 を返す
  * @param headings 目次に載っている見出し
  * @returns 今の位置の見出し
  */
@@ -80,9 +80,9 @@ function currentHeading(headings: Iterable<Element>): Element {
   for (const heading of headings) {
     if (heading.getBoundingClientRect().top <= CURRENT_HEADING_LINE) current = heading;
   }
-  current ??= document.querySelector('#top');
+  current ??= document.querySelector('h1');
   if (current === null) {
-    throw new Error('#top 要素の取得に失敗しました');
+    throw new Error('h1 要素の取得に失敗しました');
   }
   return current;
 }
