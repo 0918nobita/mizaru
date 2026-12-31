@@ -1,8 +1,8 @@
 # mizaru: 設計の記録
 
 決定とその理由、採らなかった案を、話題ごとに書く  
-目的と動機は [README](../README.md)、言葉の定義は [glossary.md](glossary.md)、まだ決まっていないことは [roadmap.md](roadmap.md) にある  
-構成とデータの流れの図は <https://0918nobita.github.io/mizaru/> で読める (ファイルは [diagrams/](diagrams/) にある)
+目的と動機は [README](https://github.com/0918nobita/mizaru/blob/main/README.md)、言葉の定義は [glossary.md](glossary.md)、まだ決まっていないことは [roadmap.md](roadmap.md) にある  
+構成とデータの流れの図は <https://0918nobita.github.io/mizaru/> で読める (ファイルは [diagrams/](https://github.com/0918nobita/mizaru/tree/main/docs/diagrams) にある)
 
 「決定」と書いた項目は決まったこと、「案」と書いた項目は採否が決まっていないこと
 
