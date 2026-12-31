@@ -47,6 +47,13 @@ body {
     -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif;
   font-size: 15px;
   line-height: 1.7;
+
+  /*
+   * 日本語は、原則ミドルウェアが挿入した wbr タグの位置でだけ折り返す。
+   * 区切りの無い長い語については、幅に収まらないときに限って途中で折り返すことを許容する
+   */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* 配置。目次のあるページは TocLayout が 2 列にし、無いページは main だけを中央に置く */
