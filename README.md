@@ -62,13 +62,16 @@ SNS や動画サイトのレコメンドは、長い時間滞在されやすい�
 サーバーは自分で用意した VPS に置き、  
 Cloudflare Tunnel と Access を利用して本人だけが接続できるようにします
 
-## 文書
+## ドキュメント
 
-- [docs/design.md](docs/design.md): 設計の記録。決定とその理由、採らなかった案
-- [docs/glossary.md](docs/glossary.md): 用語の一覧
-- [docs/roadmap.md](docs/roadmap.md): 進め方、確かめる仮説、未決定のこと
-- 構成とデータの流れの図: <https://0918nobita.github.io/mizaru/> (GitHub Pages)。  
-  ファイルは [docs/diagrams/](docs/diagrams/) にあります
+<https://0918nobita.github.io/mizaru/> (GitHub Pages) で読めます
+
+- 全体の構成と、データの流れ (4 ページ)
+- 設計の記録: 決定とその理由、採らなかった案
+- 用語の一覧
+- 進め方と、未決定のこと: 進め方、確かめる仮説、未決定のこと
+
+ソースは [docs/](docs/) にあります
 
 設計について議論する際、Claude Code を相談相手として使っています
 

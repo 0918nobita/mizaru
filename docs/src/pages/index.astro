@@ -7,17 +7,16 @@ import './index.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/u, '');
 ---
 
-<BaseLayout title="mizaru: 構成とデータの流れの図">
+<BaseLayout title="mizaru のドキュメント">
   <main>
-    <h1>mizaru: 構成とデータの流れの図</h1>
+    <h1>mizaru のドキュメント</h1>
     <p class="lead">
       mizaru は、ネットを見ているうちに引き寄せられるコンテンツを減らすために、Firefox
       の拡張とサーバーで閲覧の環境を作り替える仕組み。目的と動機は
       <a href="https://github.com/0918nobita/mizaru">リポジトリの README</a> にある
     </p>
-    <h2>図</h2>
-    <p>全体の構成から順に読む</p>
-    <ol class="pages">
+    <h2>ドキュメントの一覧</h2>
+    <ul class="pages">
       <li>
         <a href={`${base}/diagrams/architecture/`}>全体の構成</a>
         <span class="desc">
@@ -42,6 +41,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/u, '');
         <a href={`${base}/diagrams/flowReflection/`}>つぶやきと振り返りの流れ</a>
         <span class="desc">感情の入力と、週ごとの振り返り</span>
       </li>
-    </ol>
+      <li>
+        <a href={`${base}/design/`}>設計の記録</a>
+        <span class="desc">決定とその理由、採らなかった案</span>
+      </li>
+      <li>
+        <a href={`${base}/glossary/`}>用語の一覧</a>
+        <span class="desc">mizaru の文書・図・コードで使う言葉の定義</span>
+      </li>
+      <li>
+        <a href={`${base}/roadmap/`}>進め方と、未決定のこと</a>
+        <span class="desc">進め方、確かめる仮説、未決定のこと</span>
+      </li>
+    </ul>
   </main>
 </BaseLayout>

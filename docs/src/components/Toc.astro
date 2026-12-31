@@ -16,12 +16,15 @@ const tocId = uniqueId('toc');
 
 /** サイトの中のページ。path は base からの相対パスで、前後に / を付けない */
 const PAGES = [
-  { path: '', label: '図の一覧' },
+  { path: '', label: 'ドキュメントの一覧' },
   { path: 'diagrams/architecture', label: '全体の構成' },
   { path: 'diagrams/flowRecording', label: '記録を蓄える流れ' },
   { path: 'diagrams/flowDisplay', label: '表示の判断と介入画面の流れ' },
   { path: 'diagrams/flowAiFindings', label: 'AI 所見の生成と選別の流れ' },
   { path: 'diagrams/flowReflection', label: 'つぶやきと振り返りの流れ' },
+  { path: 'design', label: '設計の記録' },
+  { path: 'glossary', label: '用語の一覧' },
+  { path: 'roadmap', label: '進め方と、未決定のこと' },
 ];
 
 /**
@@ -87,7 +90,7 @@ const pageLinks = PAGES.map(({ path, label }) => {
     </>
   ))}
   <div class="toc-pages">
-    <p class="toc-group">mizaru の図</p>
+    <p class="toc-group">mizaru のドキュメント</p>
     <ul>
       {pageLinks.map(({ href, label, isCurrent }) => (
         <li>
