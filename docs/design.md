@@ -339,18 +339,20 @@ PC の Firefox で使えて、Android の Firefox で使えないものを、デ
 
 名前空間ごと使えない API
 
-| API                                                                                                      | 用途                                       |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `history`                                                                                                | 閲覧履歴の読み書き                         |
-| `windows`                                                                                                | ウィンドウの取得と操作                     |
-| `menus` (`contextMenus`)                                                                                 | 長押しや右クリックのメニューへの項目追加   |
-| `commands`                                                                                               | キーボードショートカット                   |
-| `sidebarAction`                                                                                          | サイドバー                                 |
-| `omnibox`                                                                                                | アドレスバーに入力したキーワードの受け取り |
-| `search`                                                                                                 | 検索エンジンの一覧の取得と、検索の実行     |
-| `sessions`                                                                                               | 閉じたタブの復元、タブごとの値の保存       |
-| `identity`                                                                                               | OAuth の認証の流れ (`launchWebAuthFlow`)   |
-| `bookmarks`、`find`、`tabGroups`、`contextualIdentities`、`theme`、`devtools`、`captivePortal`、`pkcs11` | mizaru では使う予定がない                  |
+| API                      | 用途                                       |
+| ------------------------ | ------------------------------------------ |
+| `history`                | 閲覧履歴の読み書き                         |
+| `windows`                | ウィンドウの取得と操作                     |
+| `menus` (`contextMenus`) | 長押しや右クリックのメニューへの項目追加   |
+| `commands`               | キーボードショートカット                   |
+| `sidebarAction`          | サイドバー                                 |
+| `omnibox`                | アドレスバーに入力したキーワードの受け取り |
+| `search`                 | 検索エンジンの一覧の取得と、検索の実行     |
+| `sessions`               | 閉じたタブの復元、タブごとの値の保存       |
+| `identity`               | OAuth の認証の流れ (`launchWebAuthFlow`)   |
+
+このほか、`bookmarks`、`find`、`tabGroups`、`contextualIdentities`、`theme`、`devtools`、`captivePortal`、`pkcs11` も使えない。  
+どれも mizaru では使う予定がない
 
 一部だけ使えない API
 
