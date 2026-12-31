@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+
+import BaseLayout from '#layouts/BaseLayout.astro';
+
+type Props = {
+  entry: CollectionEntry<'documents'>;
+};
+
+export const getStaticPaths = async (): Promise<
+  Array<{ params: { slug: string }; props: Props }>
+> => {
+  const entries = await getCollection('documents');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+};
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+/** 最初の h1 を題名にする。見つからなければ entry.id にフォールバックする */
+const title = headings.find(({ depth }) => depth === 1)?.text ?? entry.id;
+---
+
+<BaseLayout title={title}>
+  <main>
+    <Content />
+  </main>
+</BaseLayout>
