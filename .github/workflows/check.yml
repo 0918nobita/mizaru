@@ -23,6 +23,7 @@ jobs:
       - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
       # prepare (ブラウザの取得) は検査に要らないので実行しない
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm check:versions
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm format
