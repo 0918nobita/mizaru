@@ -1,6 +1,5 @@
 ---
 import '#styles/table.css';
-import './DataTable.css';
 
 type Props = {
   children: unknown;
@@ -19,3 +18,33 @@ const { columns } = Astro.props;
     <slot />
   </table>
 </div>
+
+<style>
+  /* 先頭の列は項目の名前なので折り返さない */
+  table :global(td:first-child) {
+    white-space: nowrap;
+  }
+
+  /* 幅の狭い画面 (スマホ) での列の幅 */
+  @media (max-width: 700px) {
+    /* 先頭の列も折り返す */
+    table :global(td:first-child) {
+      white-space: normal;
+    }
+
+    /* 文の長いセルが並ぶ表は列を広げ、.table-wrap の中で横にスクロールして読む */
+    table.cols-wide :global(td) {
+      min-width: 15em;
+    }
+    /* セルに箇条書きが入る表 */
+    table.cols-list :global(td) {
+      min-width: 21em;
+    }
+    /* 先頭の列は名前だけなので折り返さない */
+    table.cols-wide :global(td:first-child),
+    table.cols-list :global(td:first-child) {
+      min-width: 0;
+      white-space: nowrap;
+    }
+  }
+</style>
