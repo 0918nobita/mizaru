@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "playwright install chromium",
+    "prepare": "[ \"${SKIP_INSTALL_BROWSER:-}\" = \"1\" ] || pnpm exec playwright install chromium",
     "typecheck": "tsrs --fast && pnpm -r typecheck",
     "lint": "oxlint --deny-warnings && stylelint \"**/*.css\"",
     "format": "oxfmt --check",
